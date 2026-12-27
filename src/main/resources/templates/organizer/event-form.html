@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${isEdit} ? 'Edit Event' : 'Host New Event')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="page-hero">
+    <div class="container">
+        <span class="pill-glass">Organizer Studio • Make in India</span>
+        <h1 th:text="${isEdit} ? 'Update Your Brand Festival' : 'Host a New Brand Festival'">Host a New Brand Festival</h1>
+        <p>Publish your event so small business owners can book stalls and visitors can claim QR entry passes immediately.</p>
+    </div>
+</section>
+
+<section class="dash-wrap">
+    <div class="container" style="max-width:920px;">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="panel">
+            <form th:action="${isEdit} ? @{/organizer/events/{id}/edit(id=${event.id})} : @{/organizer/events/new}"
+                  th:object="${eventForm}" method="post">
+                <div class="form-grid">
+                    <div class="form-section-title">🪔 Festival Identity</div>
+
+                    <div class="form-group full">
+                        <label for="title">Event Title <span class="req">*</span></label>
+                        <input id="title" th:field="*{title}" class="form-control" required
+                               placeholder="e.g. Bharat Silk &amp; Handicraft Utsav 2026">
+                        <span class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="tagline">Short Tagline <span class="req">*</span></label>
+                        <input id="tagline" th:field="*{tagline}" class="form-control" required
+                               placeholder="One crisp line celebrating your festival's spirit">
+                        <span class="field-error" th:if="${#fields.hasErrors('tagline')}" th:errors="*{tagline}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="category">Festival Category <span class="req">*</span></label>
+                        <select id="category" th:field="*{category}" class="form-control" required>
+                            <option value="">Select Category</option>
+                            <option th:each="c : ${categories}" th:value="${c}" th:text="${c}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="themeState">Cultural Theme State / Region <span class="req">*</span></label>
+                        <select id="themeState" th:field="*{themeState}" class="form-control" required>
+                            <option value="">Select Theme State</option>
+                            <option th:each="s : ${states}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="description">Full Event Description <span class="req">*</span></label>
+                        <textarea id="description" th:field="*{description}" class="form-control" required
+                                  placeholder="Share the vision, artisan highlights, cultural performances, and what vendors &amp; visitors can expect..."></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="highlights">Cultural Highlights (comma-separated)</label>
+                        <input id="highlights" th:field="*{highlights}" class="form-control"
+                               placeholder="e.g. Live Pottery Wheel, Folk Music Night, Regional Food Court, Kids Craft Zone">
+                    </div>
+
+                    <div class="form-section-title">📍 Venue &amp; Schedule</div>
+
+                    <div class="form-group">
+                        <label for="venueName">Venue Name <span class="req">*</span></label>
+                        <input id="venueName" th:field="*{venueName}" class="form-control" required placeholder="e.g. Shilpgram Heritage Ground">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dailyTimings">Daily Timings <span class="req">*</span></label>
+                        <input id="dailyTimings" th:field="*{dailyTimings}" class="form-control" required placeholder="10:00 AM – 9:30 PM">
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="address">Street Address <span class="req">*</span></label>
+                        <input id="address" th:field="*{address}" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City <span class="req">*</span></label>
+                        <input id="city" th:field="*{city}" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="state">State / UT <span class="req">*</span></label>
+                        <select id="state" th:field="*{state}" class="form-control" required>
+                            <option value="">Select State</option>
+                            <option th:each="s : ${states}" th:value="${s}" th:text="${s}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pincode">Pincode <span class="req">*</span></label>
+                        <input id="pincode" th:field="*{pincode}" class="form-control" maxlength="6" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></span>
+                    </div>
+
+                    <div class="form-group" th:if="${isEdit}">
+                        <label for="status">Event Status</label>
+                        <select id="status" th:field="*{status}" class="form-control">
+                            <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.label}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate">Start Date <span class="req">*</span></label>
+                        <input id="startDate" th:field="*{startDate}" type="date" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate">End Date <span class="req">*</span></label>
+                        <input id="endDate" th:field="*{endDate}" type="date" class="form-control" required>
+                    </div>
+
+                    <div class="form-section-title">🏪 Stalls &amp; Visitor Passes</div>
+
+                    <div class="form-group">
+                        <label for="totalStalls">Total Vendor Stalls <span class="req">*</span></label>
+                        <input id="totalStalls" th:field="*{totalStalls}" type="number" min="5" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stallFee">Standard Stall Fee (₹) <span class="req">*</span></label>
+                        <input id="stallFee" th:field="*{stallFee}" type="number" step="0.01" min="0" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="totalPasses">Total Visitor Passes <span class="req">*</span></label>
+                        <input id="totalPasses" th:field="*{totalPasses}" type="number" min="10" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passPrice">General Visitor Pass Price (₹) <span class="req">*</span></label>
+                        <input id="passPrice" th:field="*{passPrice}" type="number" step="0.01" min="0" class="form-control" required>
+                    </div>
+
+                    <div class="form-section-title">🖼️ Festival Banner Artwork</div>
+
+                    <div class="form-group full">
+                        <div class="banner-picker">
+                            <label th:each="img : ${bannerOptions}" class="banner-option"
+                                   th:classappend="${eventForm.bannerImage == img ? 'selected' : ''}">
+                                <input type="radio" th:field="*{bannerImage}" th:value="${img}">
+                                <img th:src="${img}" alt="Festival Banner Option">
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="form-group full" style="background:var(--cream); padding:12px 16px; border-radius:10px; border:1px solid var(--border-gold);">
+                        <label style="display:flex; align-items:center; gap:10px; cursor:pointer; font-weight:600;">
+                            <input type="checkbox" th:field="*{makeInIndiaCertified}" style="accent-color:var(--emerald);">
+                            <span>🇮🇳 This festival exclusively promotes Make in India, handmade, or homegrown Indian brands.</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:24px; flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-primary btn-lg"
+                            th:text="${isEdit} ? 'Save Event Changes' : 'Publish Festival Live →'">Publish Festival Live →</button>
+                    <a th:href="@{/organizer/dashboard}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

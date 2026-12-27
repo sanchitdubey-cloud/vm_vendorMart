@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Pass Verification')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="section" style="padding: 58px 0 84px;">
+    <div class="container" style="max-width:600px;">
+        <div class="panel" style="text-align:center; padding:42px 32px;"
+             th:styleappend="${valid} ? 'border-top: 6px solid var(--emerald);' : 'border-top: 6px solid var(--maroon);'">
+
+            <div th:if="${valid}">
+                <div style="font-size:3rem; line-height:1; margin-bottom:10px;">✅</div>
+                <span class="badge badge-emerald" style="margin-bottom:8px;">Authentic Entry Pass Verified</span>
+                <h1 class="display-font" style="margin:6px 0 4px; color:var(--indigo);" th:text="${pass.holderName}">Holder</h1>
+                <p style="font-family:monospace; font-weight:800; color:var(--maroon); margin:4px 0 20px;" th:text="${pass.uniquePassId}"></p>
+
+                <div style="text-align:left; background:var(--cream); border:1px solid var(--border-gold); border-radius:14px; padding:18px; display:grid; gap:10px; font-size:0.92rem;">
+                    <div><strong>Festival:</strong> <span th:text="${pass.event.title}"></span></div>
+                    <div><strong>Dates:</strong> <span th:text="${#temporals.format(pass.event.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(pass.event.endDate, 'dd MMM yyyy')}"></span></div>
+                    <div><strong>Venue:</strong> <span th:text="${pass.event.venueName} + ', ' + ${pass.event.city}"></span></div>
+                    <div><strong>Pass Tier:</strong> <span th:text="${pass.passType.label}"></span></div>
+                    <div><strong>Entry Gate:</strong> <span th:text="${pass.entryGate}"></span></div>
+                    <div><strong>Status:</strong> <span class="badge badge-emerald" th:text="${pass.status}"></span></div>
+                </div>
+            </div>
+
+            <div th:if="${!valid}">
+                <div style="font-size:3rem; line-height:1; margin-bottom:10px;">❌</div>
+                <span class="badge badge-maroon" style="margin-bottom:8px;">Verification Failed</span>
+                <h1 class="display-font" style="margin:6px 0 8px; color:var(--indigo);">Pass Not Valid</h1>
+                <p style="color:var(--ink-muted); margin:0;">
+                    No active festival pass matched ID <code th:text="${searchedId}"></code>.
+                </p>
+            </div>
+
+            <div style="margin-top:24px;">
+                <a th:href="@{/events}" class="btn btn-primary">Explore Brand Festivals</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

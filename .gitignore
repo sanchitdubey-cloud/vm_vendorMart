@@ -1,0 +1,24 @@
+# Compiled output & Maven
+target/
+*.jar
+*.war
+*.class
+
+# Environment variables (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Logs & OS files
+*.log
+logs/
+.DS_Store
+Thumbs.db

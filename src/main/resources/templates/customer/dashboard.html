@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Customer Dashboard & ID Passes')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="page-hero">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:18px;">
+        <div>
+            <span class="pill-glass" th:text="${customer.uniqueUserCode} + ' • VISITOR'">VM-CUS</span>
+            <h1 th:text="'Namaste, ' + ${customer.fullName}">Welcome</h1>
+            <p>View your QR-verified digital ID passes and discover upcoming Swadeshi brand festivals across India.</p>
+        </div>
+        <a th:href="@{/events}" class="btn btn-saffron btn-lg">🪪 Explore Events &amp; Get Pass</a>
+    </div>
+</section>
+
+<section class="dash-wrap">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="panel reveal is-visible">
+            <div class="panel-head">
+                <h2>My Digital Festival ID Passes</h2>
+                <span class="badge badge-emerald" th:text="${#lists.size(passes)} + ' Passes'">0</span>
+            </div>
+
+            <div th:if="${#lists.isEmpty(passes)}" style="text-align:center; padding:38px;">
+                <p style="font-size:2rem; margin:0 0 8px;">🪪</p>
+                <h3 class="display-font" style="margin:0 0 8px; color:var(--indigo);">You don't have any festival passes yet</h3>
+                <p style="color:var(--ink-muted); margin:0 0 18px;">Book a pass to generate your personalized QR ID Card with Name, Unique ID, and Event Details.</p>
+                <a th:href="@{/events}" class="btn btn-emerald">Browse Festivals →</a>
+            </div>
+
+            <div class="mini-pass-grid" th:if="${!#lists.isEmpty(passes)}">
+                <div class="mini-pass-card" th:each="p : ${passes}">
+                    <img class="mini-qr" th:src="@{/passes/{id}/qr(id=${p.uniquePassId})}" th:alt="'QR for ' + ${p.uniquePassId}">
+                    <div style="flex:1; min-width:0;">
+                        <span class="badge badge-emerald" th:text="${p.passType.label}" style="margin-bottom:4px;">GENERAL</span>
+                        <h3 class="display-font" style="margin:2px 0; font-size:1.12rem; color:var(--indigo);" th:text="${p.event.title}">Event</h3>
+                        <p style="margin:2px 0; font-family:monospace; font-size:0.84rem; font-weight:800; color:var(--maroon);" th:text="${p.uniquePassId}"></p>
+                        <small style="display:block; color:var(--ink-muted); margin-bottom:10px;"
+                               th:text="${#temporals.format(p.event.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(p.event.endDate, 'dd MMM yyyy')} + ' • ' + ${p.event.city}"></small>
+                        <a th:href="@{/passes/{id}(id=${p.uniquePassId})}" class="btn btn-primary btn-sm">Open Full ID Card →</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel reveal is-visible">
+            <div class="panel-head">
+                <h2>Upcoming Festivals Open for Passes</h2>
+                <a th:href="@{/events}" class="btn btn-outline btn-sm">View All</a>
+            </div>
+            <div class="events-grid">
+                <article th:each="ev : ${upcomingEvents}" class="event-card" th:if="${ev.status.name() == 'OPEN' and ev.availablePasses > 0}">
+                    <div class="event-thumb" style="height:155px;">
+                        <img th:src="${ev.bannerImage}" th:alt="${ev.title}">
+                        <div class="event-thumb-badges">
+                            <span class="pill-glass" th:text="${ev.city}">City</span>
+                        </div>
+                    </div>
+                    <div class="event-body">
+                        <h3 th:text="${ev.title}" style="font-size:1.08rem;"></h3>
+                        <small style="color:var(--maroon); font-weight:700; margin-bottom:10px; display:block;"
+                               th:text="${#temporals.format(ev.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(ev.endDate, 'dd MMM yyyy')}"></small>
+                        <div class="event-footer">
+                            <strong style="color:var(--emerald);" th:text="'₹' + ${#numbers.formatDecimal(ev.passPrice, 0, 'COMMA', 0, 'POINT')}"></strong>
+                            <a th:href="@{/customer/events/{id}/buy-pass(id=${ev.id})}" class="btn btn-emerald btn-sm">Buy Pass →</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

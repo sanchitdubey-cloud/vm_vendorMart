@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Organizer Dashboard')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="page-hero">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:18px;">
+        <div>
+            <span class="pill-glass" th:text="${organizer.uniqueUserCode} + ' • ORGANIZER'">VM-ORG</span>
+            <h1 th:text="${organizer.organizationName != null ? organizer.organizationName : organizer.fullName}">Organizer Hub</h1>
+            <p>Host new Make in India brand festivals, track vendor stall bookings, and monitor issued QR visitor passes.</p>
+        </div>
+        <a th:href="@{/organizer/events/new}" class="btn btn-saffron btn-lg">🎪 + Host New Event</a>
+    </div>
+</section>
+
+<section class="dash-wrap">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="stats-row">
+            <div class="stat-card reveal is-visible">
+                <small>Hosted Events</small>
+                <strong th:text="${#lists.size(events)}">0</strong>
+            </div>
+            <div class="stat-card reveal is-visible reveal-delay-1">
+                <small>Open for Booking</small>
+                <strong th:text="${openEvents}">0</strong>
+            </div>
+            <div class="stat-card reveal is-visible reveal-delay-2">
+                <small>Vendor Stalls Booked</small>
+                <strong th:text="${totalStallsBooked}">0</strong>
+            </div>
+            <div class="stat-card reveal is-visible reveal-delay-3">
+                <small>QR Passes Issued</small>
+                <strong th:text="${totalPassesIssued}">0</strong>
+            </div>
+        </div>
+
+        <div class="panel reveal is-visible">
+            <div class="panel-head">
+                <h2>Your Hosted Brand Festivals</h2>
+                <a th:href="@{/organizer/events/new}" class="btn btn-primary btn-sm">+ Host Event</a>
+            </div>
+
+            <div th:if="${#lists.isEmpty(events)}" style="text-align:center; padding:42px;">
+                <p style="font-size:2rem; margin:0 0 8px;">🎪</p>
+                <h3 class="display-font" style="margin:0 0 8px; color:var(--indigo);">You haven't hosted any festival yet</h3>
+                <p style="color:var(--ink-muted); margin:0 0 18px;">Create your first brand festival and welcome Indian small businesses &amp; visitors.</p>
+                <a th:href="@{/organizer/events/new}" class="btn btn-saffron">Host Your First Event →</a>
+            </div>
+
+            <div class="table-wrap" th:if="${!#lists.isEmpty(events)}">
+                <table class="heritage-table">
+                    <thead>
+                        <tr>
+                            <th>Event</th>
+                            <th>Dates</th>
+                            <th>City</th>
+                            <th>Stalls Booked</th>
+                            <th>Passes Issued</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="ev : ${events}">
+                            <td>
+                                <strong th:text="${ev.title}" style="color:var(--indigo); display:block;"></strong>
+                                <small th:text="${ev.eventCode} + ' • ' + ${ev.category}" style="color:var(--ink-muted);"></small>
+                            </td>
+                            <td th:text="${#temporals.format(ev.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(ev.endDate, 'dd MMM yyyy')}"></td>
+                            <td th:text="${ev.city} + ', ' + ${ev.state}"></td>
+                            <td>
+                                <strong th:text="${ev.bookedStallsCount} + ' / ' + ${ev.totalStalls}"></strong>
+                            </td>
+                            <td>
+                                <strong th:text="${ev.soldPassesCount} + ' / ' + ${ev.totalPasses}"></strong>
+                            </td>
+                            <td>
+                                <span class="badge"
+                                      th:classappend="${ev.status.name() == 'OPEN' ? 'badge-emerald' : 'badge-maroon'}"
+                                      th:text="${ev.status.name()}"></span>
+                            </td>
+                            <td>
+                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                    <a th:href="@{/organizer/events/{id}/registrations(id=${ev.id})}" class="btn btn-outline btn-sm">Registrations</a>
+                                    <a th:href="@{/organizer/events/{id}/edit(id=${ev.id})}" class="btn btn-primary btn-sm">Edit</a>
+                                    <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-outline btn-sm">View</a>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

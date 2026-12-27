@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Create Account')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="auth-wrap">
+    <div class="container">
+        <div class="auth-card-single reveal is-visible">
+            <div style="text-align:center; margin-bottom:26px;">
+                <span class="section-kicker">🇮🇳 Join the Make in India Community</span>
+                <h1 class="display-font" style="margin:4px 0 8px; color:var(--indigo); font-size:2.15rem;">Create Your VendorMart Account</h1>
+                <p style="margin:0; color:var(--ink-muted);">Select your role below and fill in your personal details to get started.</p>
+            </div>
+
+            <div th:replace="~{fragments/layout :: alerts}"></div>
+
+            <form th:action="@{/signup}" th:object="${signupRequest}" method="post" novalidate>
+                <input type="hidden" id="roleInput" th:field="*{role}">
+
+                <!-- 3-Role Selector Tabs -->
+                <div class="role-tabs">
+                    <div class="role-tab" data-role="ORGANIZER" tabindex="0">
+                        <span class="rt-icon">🎪</span>
+                        <strong>1. Organizer</strong>
+                        <small>Host brand festivals &amp; events</small>
+                    </div>
+                    <div class="role-tab" data-role="VENDOR" tabindex="0">
+                        <span class="rt-icon">🏪</span>
+                        <strong>2. Vendor / Stall</strong>
+                        <small>Register shop &amp; book stalls</small>
+                    </div>
+                    <div class="role-tab" data-role="CUSTOMER" tabindex="0">
+                        <span class="rt-icon">🪪</span>
+                        <strong>3. Customer</strong>
+                        <small>Buy pass &amp; get QR ID card</small>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <!-- COMMON PERSONAL DETAILS -->
+                    <div class="form-section-title">👤 Personal Details</div>
+
+                    <div class="form-group">
+                        <label for="fullName">Full Name <span class="req">*</span></label>
+                        <input id="fullName" th:field="*{fullName}" class="form-control" placeholder="e.g. Priya Deshmukh" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email Address <span class="req">*</span></label>
+                        <input id="email" th:field="*{email}" type="email" class="form-control" placeholder="you@example.com" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Mobile Number (10-digit India) <span class="req">*</span></label>
+                        <input id="phone" th:field="*{phone}" class="form-control" placeholder="98XXXXXXXX" maxlength="10" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dateOfBirth">Date of Birth</label>
+                        <input id="dateOfBirth" th:field="*{dateOfBirth}" type="date" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select id="gender" th:field="*{gender}" class="form-control">
+                            <option value="">Prefer not to say</option>
+                            <option value="Female">Female</option>
+                            <option value="Male">Male</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pincode">Pincode <span class="req">*</span></label>
+                        <input id="pincode" th:field="*{pincode}" class="form-control" placeholder="e.g. 110001" maxlength="6" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('pincode')}" th:errors="*{pincode}"></span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="addressLine">Street / Locality Address <span class="req">*</span></label>
+                        <input id="addressLine" th:field="*{addressLine}" class="form-control" placeholder="House / Shop No., Street, Landmark" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('addressLine')}" th:errors="*{addressLine}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="city">City / District <span class="req">*</span></label>
+                        <input id="city" th:field="*{city}" class="form-control" placeholder="e.g. Jaipur" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('city')}" th:errors="*{city}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="state">State / UT <span class="req">*</span></label>
+                        <select id="state" th:field="*{state}" class="form-control" required>
+                            <option value="">Select State / UT</option>
+                            <option th:each="st : ${states}" th:value="${st}" th:text="${st}"></option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('state')}" th:errors="*{state}"></span>
+                    </div>
+
+                    <!-- ORGANIZER SPECIFIC FIELDS -->
+                    <div class="role-fields" data-role="ORGANIZER">
+                        <div class="form-section-title">🎪 Organizer &amp; Event Host Details</div>
+
+                        <div class="form-group">
+                            <label for="organizationName">Organization / Committee Name <span class="req">*</span></label>
+                            <input id="organizationName" th:field="*{organizationName}" data-required-for="ORGANIZER"
+                                   class="form-control" placeholder="e.g. Bharat Utsav Collective">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="organizationType">Organization Type</label>
+                            <select id="organizationType" th:field="*{organizationType}" class="form-control">
+                                <option value="">Select Type</option>
+                                <option th:each="ot : ${organizationTypes}" th:value="${ot}" th:text="${ot}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="organizerLicense">Event License / Reg. No.</label>
+                            <input id="organizerLicense" th:field="*{organizerLicense}" class="form-control" placeholder="e.g. MSME-DL-2026-102">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="orgGst">GST / Udyam Number</label>
+                            <input id="orgGst" th:field="*{gstOrUdyamNumber}" class="form-control" placeholder="Optional GSTIN or Udyam">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="orgWebsite">Website / Social Handle</label>
+                            <input id="orgWebsite" th:field="*{websiteUrl}" class="form-control" placeholder="https://yourfestival.in">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="bio">About Your Festival Collective</label>
+                            <textarea id="bio" th:field="*{bio}" class="form-control"
+                                      placeholder="Share the vision and regions where you organize cultural brand festivals."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- VENDOR SPECIFIC FIELDS -->
+                    <div class="role-fields" data-role="VENDOR">
+                        <div class="form-section-title">🏪 Small Business &amp; Stall Owner Details</div>
+
+                        <div class="form-group">
+                            <label for="businessName">Business / Shop / Brand Name <span class="req">*</span></label>
+                            <input id="businessName" th:field="*{businessName}" data-required-for="VENDOR"
+                                   class="form-control" placeholder="e.g. Kala Kriti Handlooms">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="businessCategory">Craft / Business Category</label>
+                            <select id="businessCategory" th:field="*{businessCategory}" class="form-control">
+                                <option value="">Select Category</option>
+                                <option th:each="bc : ${businessCategories}" th:value="${bc}" th:text="${bc}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="craftOriginState">Craft Origin State</label>
+                            <select id="craftOriginState" th:field="*{craftOriginState}" class="form-control">
+                                <option value="">Select Origin State</option>
+                                <option th:each="st : ${states}" th:value="${st}" th:text="${st}"></option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="yearsInBusiness">Years in Business</label>
+                            <input id="yearsInBusiness" th:field="*{yearsInBusiness}" type="number" min="0" max="100"
+                                   class="form-control" placeholder="e.g. 4">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vendorGst">GSTIN / Udyam Registration No.</label>
+                            <input id="vendorGst" th:field="*{gstOrUdyamNumber}" class="form-control" placeholder="UDYAM-XX-00-0000000">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="vendorWebsite">Website / Instagram Shop Link</label>
+                            <input id="vendorWebsite" th:field="*{websiteUrl}" class="form-control" placeholder="https://instagram.com/yourshop">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="productDescription">Products You Make / Sell</label>
+                            <textarea id="productDescription" th:field="*{productDescription}" class="form-control"
+                                      placeholder="Describe your handmade, artisanal, or homegrown Made in India products..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- CUSTOMER SPECIFIC FIELDS -->
+                    <div class="role-fields" data-role="CUSTOMER">
+                        <div class="form-section-title">🪪 Visitor Pass Preferences</div>
+
+                        <div class="form-group">
+                            <label for="idProofType">Preferred ID Proof (for Event Entry)</label>
+                            <select id="idProofType" th:field="*{idProofType}" class="form-control">
+                                <option value="Aadhaar">Aadhaar Card</option>
+                                <option value="PAN">PAN Card</option>
+                                <option value="Driving Licence">Driving Licence</option>
+                                <option value="Voter ID">Voter ID</option>
+                                <option value="Passport">Passport</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="idProofLast4">Last 4 Digits of ID Proof</label>
+                            <input id="idProofLast4" th:field="*{idProofLast4}" class="form-control" maxlength="4" placeholder="e.g. 4821">
+                        </div>
+
+                        <div class="form-group full">
+                            <label for="interests">Festival Interests (Handloom, Pottery, Spices, Tech...)</label>
+                            <input id="interests" th:field="*{interests}" class="form-control"
+                                   placeholder="e.g. Handloom sarees, terracotta decor, organic spices">
+                        </div>
+                    </div>
+
+                    <!-- PASSWORD & PLEDGE -->
+                    <div class="form-section-title">🔐 Account Security</div>
+
+                    <div class="form-group">
+                        <label for="password">Password (min 8 characters) <span class="req">*</span></label>
+                        <input id="password" th:field="*{password}" type="password" class="form-control"
+                               placeholder="Create a strong password" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmPassword">Confirm Password <span class="req">*</span></label>
+                        <input id="confirmPassword" th:field="*{confirmPassword}" type="password" class="form-control"
+                               placeholder="Re-enter password" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}"></span>
+                    </div>
+
+                    <div class="form-group full" style="background:var(--cream); padding:14px 16px; border-radius:12px; border:1px solid var(--border-gold);">
+                        <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-weight:600; color:var(--ink);">
+                            <input type="checkbox" th:field="*{makeInIndiaPledge}" style="margin-top:4px; accent-color: var(--emerald);">
+                            <span>
+                                I pledge to uphold the spirit of <strong>Make in India &amp; Vocal for Local</strong> — respecting authentic artisans, small business owners, and India's cultural heritage.
+                            </span>
+                        </label>
+                        <span class="field-error" th:if="${#fields.hasErrors('makeInIndiaPledge')}" th:errors="*{makeInIndiaPledge}"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:24px;">
+                    Create Account &amp; Enter VendorMart →
+                </button>
+
+                <p style="text-align:center; margin:18px 0 0; font-size:0.9rem; color:var(--ink-muted);">
+                    Already have an account?
+                    <a th:href="@{/login}" style="color:var(--maroon); font-weight:700;">Sign in here →</a>
+                </p>
+            </form>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

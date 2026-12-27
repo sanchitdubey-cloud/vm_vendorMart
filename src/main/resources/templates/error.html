@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Page Notice')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="section" style="text-align:center; padding: 96px 0;">
+    <div class="container" style="max-width:560px;">
+        <div class="panel" style="padding: 48px 34px; border-top: 5px solid var(--maroon);">
+            <div style="font-family:var(--font-ornate); font-size:3.6rem; color:var(--saffron); line-height:1;"
+                 th:text="${statusCode != null ? statusCode : 404}">404</div>
+            <h1 class="display-font" style="margin:12px 0 10px; color:var(--indigo);"
+                th:text="${title != null ? title : 'Page Not Found'}">Page Not Found</h1>
+            <p style="color:var(--ink-muted); margin:0 0 26px;"
+               th:text="${message != null ? message : 'This stall or page could not be found.'}"></p>
+            <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+                <a th:href="@{/}" class="btn btn-primary">Return Home</a>
+                <a th:href="@{/events}" class="btn btn-outline">Browse Festivals</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

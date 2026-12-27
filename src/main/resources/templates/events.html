@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Brand Festivals Directory')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="page-hero">
+    <div class="container">
+        <span class="badge badge-saffron" style="color:#FFE49E; background:rgba(242,169,59,0.2);">🇮🇳 Swadeshi Calendar</span>
+        <h1>Explore Brand Festivals Across India</h1>
+        <p>Find upcoming cultural haats and craft fairs to host your shop stall or claim your QR-verified visitor ID pass.</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 38px;">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Search & Filter Bar -->
+        <form th:action="@{/events}" method="get" class="filter-bar reveal">
+            <input type="text" name="q" th:value="${q}" class="form-control"
+                   placeholder="Search by festival name, city, state or craft...">
+            <select name="category" class="form-control">
+                <option value="">All Categories</option>
+                <option th:each="cat : ${categories}" th:value="${cat}" th:text="${cat}"
+                        th:selected="${cat == selectedCategory}"></option>
+            </select>
+            <select name="state" class="form-control">
+                <option value="">All States / Regions</option>
+                <option th:each="st : ${states}" th:value="${st}" th:text="${st}"
+                        th:selected="${st == selectedState}"></option>
+            </select>
+            <button type="submit" class="btn btn-primary">Filter</button>
+        </form>
+
+        <div th:if="${#lists.isEmpty(events)}" class="panel" style="text-align:center; padding: 54px;">
+            <p style="font-size: 2rem; margin:0 0 8px;">🪔</p>
+            <h3 class="display-font" style="margin:0 0 8px; color:var(--indigo);">No festivals matched your filter</h3>
+            <p style="color:var(--ink-muted); margin:0 0 18px;">Try clearing your search or exploring all upcoming Swadeshi brand festivals.</p>
+            <a th:href="@{/events}" class="btn btn-outline">Show All Festivals</a>
+        </div>
+
+        <div class="events-grid" th:if="${!#lists.isEmpty(events)}">
+            <article th:each="ev, iter : ${events}" class="event-card reveal"
+                     th:classappend="${'reveal-delay-' + ((iter.index % 3) + 1)}">
+                <div class="event-thumb">
+                    <img th:src="${ev.bannerImage}" th:alt="${ev.title}">
+                    <div class="event-thumb-badges">
+                        <span class="pill-glass" th:text="${ev.category}">Category</span>
+                        <span class="pill-mii" th:if="${ev.makeInIndiaCertified}">✓ Make in India</span>
+                    </div>
+                </div>
+                <div class="event-body">
+                    <div class="event-meta-row">
+                        <span th:text="'📍 ' + ${ev.city} + ', ' + ${ev.state}">City</span>
+                        <span th:text="'📅 ' + ${#temporals.format(ev.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(ev.endDate, 'dd MMM yyyy')}">Dates</span>
+                    </div>
+                    <h3 th:text="${ev.title}">Title</h3>
+                    <p th:text="${ev.tagline}">Tagline</p>
+                    <div class="event-pricing">
+                        <div>
+                            <span style="color:var(--ink-muted);">Stall Fee</span>
+                            <strong th:text="'₹' + ${#numbers.formatDecimal(ev.stallFee, 0, 'COMMA', 0, 'POINT')}">₹3,500</strong>
+                        </div>
+                        <div>
+                            <span style="color:var(--ink-muted);">Entry Pass</span>
+                            <strong th:text="'₹' + ${#numbers.formatDecimal(ev.passPrice, 0, 'COMMA', 0, 'POINT')}">₹199</strong>
+                        </div>
+                    </div>
+                    <div class="event-footer">
+                        <span class="badge"
+                              th:classappend="${ev.status.name() == 'OPEN' ? 'badge-emerald' : 'badge-maroon'}"
+                              th:text="${ev.status.name() == 'OPEN' ? ev.availableStalls + ' stalls open' : ev.status.label}">
+                        </span>
+                        <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-primary btn-sm">Details →</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

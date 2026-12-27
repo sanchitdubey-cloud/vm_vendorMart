@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Official QR Festival ID Pass')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="container id-card-stage">
+    <div style="width: min(760px, 96vw);" class="no-print">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:6px;">
+            <div>
+                <span class="section-kicker" style="margin:0;">Official Entry Credential</span>
+                <h1 class="display-font" style="margin:2px 0 0; color:var(--indigo); font-size:1.7rem;">Your Swadeshi Festival ID Pass</h1>
+            </div>
+            <a th:href="@{/dashboard}" class="btn btn-outline btn-sm">← Back to Dashboard</a>
+        </div>
+    </div>
+
+    <!-- PRINTABLE & DOWNLOADABLE ID CARD -->
+    <div class="id-pass-card reveal is-visible" id="printableIdCard"
+         th:attr="data-unique-id=${pass.uniquePassId},
+                  data-holder-name=${pass.holderName},
+                  data-pass-tier=${pass.passType.label},
+                  data-event-title=${event.title},
+                  data-event-dates=${#temporals.format(event.startDate, 'dd MMM') + ' – ' + #temporals.format(event.endDate, 'dd MMM yyyy')},
+                  data-venue=${event.venueName + ', ' + event.city},
+                  data-entry-gate=${pass.entryGate},
+                  data-timings=${event.dailyTimings},
+                  data-event-code=${event.eventCode},
+                  data-status=${pass.status}">
+        <div class="id-tiranga-strip"></div>
+
+        <div class="id-pass-header">
+            <div style="display:flex; align-items:center; gap:14px;">
+                <div class="brand-seal" style="width:48px; height:48px;">VM</div>
+                <div>
+                    <h2>VENDORMART • BHARAT HAAT</h2>
+                    <small>Official Festival Entry ID Pass • Make in India</small>
+                </div>
+            </div>
+            <span class="badge badge-emerald"
+                  style="background:#146B5C; color:#fff; border-color:rgba(232,202,122,0.55); font-size:0.74rem;"
+                  th:text="${pass.passType.label}">VIP PASS</span>
+        </div>
+
+        <div class="id-pass-body">
+            <div>
+                <small style="font-size:0.72rem; font-weight:800; letter-spacing:0.14em; text-transform:uppercase; color:var(--maroon);">
+                    Pass Holder Name
+                </small>
+                <div class="id-holder-name" th:text="${pass.holderName}">Holder Name</div>
+                <div class="id-unique-code" th:text="${pass.uniquePassId}">VM-PASS-2026-XXXXXX</div>
+
+                <div class="id-detail-grid">
+                    <div class="id-detail-item" style="grid-column: 1 / -1;">
+                        <small>Festival Event</small>
+                        <strong th:text="${event.title}">Festival Name</strong>
+                    </div>
+                    <div class="id-detail-item">
+                        <small>Event Dates</small>
+                        <strong th:text="${#temporals.format(event.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(event.endDate, 'dd MMM yyyy')}">Dates</strong>
+                    </div>
+                    <div class="id-detail-item">
+                        <small>Daily Timings</small>
+                        <strong th:text="${event.dailyTimings}">10:00 AM – 9:30 PM</strong>
+                    </div>
+                    <div class="id-detail-item">
+                        <small>Venue &amp; City</small>
+                        <strong th:text="${event.venueName} + ', ' + ${event.city}">Venue</strong>
+                    </div>
+                    <div class="id-detail-item">
+                        <small>Entry Gate</small>
+                        <strong th:text="${pass.entryGate}">Gate A</strong>
+                    </div>
+                    <div class="id-detail-item">
+                        <small>Event Code</small>
+                        <strong th:text="${event.eventCode}">BHF-2026</strong>
+                    </div>
+                    <div class="id-detail-item">
+                        <small>Contact / City</small>
+                        <strong th:text="${pass.holderPhone} + ' • ' + ${pass.holderCity}">Phone</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="id-qr-box">
+                <img id="passQrImg" th:src="@{/passes/{id}/qr(id=${pass.uniquePassId})}"
+                     th:alt="'QR Verification Code for ' + ${pass.uniquePassId}">
+                <span>✓ Scan to Verify</span>
+                <small style="display:block; margin-top:4px; font-size:0.7rem; color:var(--ink-muted);"
+                       th:text="'STATUS: ' + ${pass.status}">ACTIVE</small>
+            </div>
+        </div>
+
+        <div class="id-pass-footer">
+            <span>Issued on <strong th:text="${#temporals.format(pass.issuedAt, 'dd MMM yyyy, hh:mm a')}"></strong></span>
+            <span>Amount Paid: <strong th:text="'₹' + ${#numbers.formatDecimal(pass.amountPaid, 0, 'COMMA', 2, 'POINT')}"></strong></span>
+            <span class="deva" style="color:var(--maroon); font-weight:700;">स्वदेशी अपनाएं • देश बढ़ाएं</span>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center;" class="no-print">
+        <button type="button" onclick="window.print()" class="btn btn-primary btn-lg">🖨️ Print / Save PDF</button>
+        <button type="button" onclick="downloadIdCardPng()" class="btn btn-saffron btn-lg">⬇️ Download ID Card (PNG)</button>
+        <a th:href="@{/verify/{id}(id=${pass.uniquePassId})}" class="btn btn-emerald btn-lg">🔍 Test QR Verification</a>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

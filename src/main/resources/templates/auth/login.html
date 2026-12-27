@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="auth-wrap">
+    <div class="container">
+        <div class="auth-card reveal is-visible">
+            <div class="auth-side">
+                <div>
+                    <span class="badge badge-saffron" style="color:#FFE49E; background:rgba(242,169,59,0.2);">🇮🇳 Welcome Back</span>
+                    <h2>Step Back Inside the Bharat Haat</h2>
+                    <p style="color:rgba(251,246,236,0.85); font-size:0.95rem; line-height:1.7;">
+                        Sign in to host your next cultural brand festival, reserve a vendor stall for your small business, or access your QR-verified digital festival ID passes.
+                    </p>
+                </div>
+                <div style="border-top: 1px solid rgba(232,202,122,0.35); padding-top: 18px;">
+                    <p class="deva" style="margin:0; color:var(--brass-light); font-size:1rem;">वोकल फॉर लोकल • मेक इन इंडिया</p>
+                    <small style="color:rgba(251,246,236,0.72);">Supporting small businesses across all 28 states of India.</small>
+                </div>
+            </div>
+
+            <div class="auth-form-pane">
+                <span class="section-kicker" style="margin-bottom:4px;">Account Login</span>
+                <h1 class="display-font" style="margin:0 0 18px; color:var(--indigo); font-size:2rem;">Sign In to VendorMart</h1>
+
+                <div th:replace="~{fragments/layout :: alerts}"></div>
+                <div th:if="${param.error}" class="alert alert-error">
+                    <span>⚠️</span>
+                    <span>Invalid email or password. Please try again or use Forgot Password.</span>
+                </div>
+
+                <form th:action="@{/login}" method="post" style="display:flex; flex-direction:column; gap:16px;">
+                    <div class="form-group">
+                        <label for="email">Email Address <span class="req">*</span></label>
+                        <input id="email" name="email" type="email" class="form-control" required
+                               placeholder="you@example.com" autocomplete="email">
+                    </div>
+
+                    <div class="form-group">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <label for="password">Password <span class="req">*</span></label>
+                            <a th:href="@{/forgot-password}" style="font-size:0.82rem; font-weight:700; color:var(--maroon);">
+                                Forgot Password?
+                            </a>
+                        </div>
+                        <input id="password" name="password" type="password" class="form-control" required
+                               placeholder="Enter your password" autocomplete="current-password">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:4px;">
+                        Sign In →
+                    </button>
+                </form>
+
+                <div class="demo-box">
+                    <strong style="color:var(--indigo);">Quick Demo Accounts</strong>
+                    <span style="color:var(--ink-muted);"> (password: <code>Bharat@123</code>)</span>
+                    <div class="demo-btns">
+                        <button type="button" class="demo-chip" onclick="fillDemoLogin('organizer@vendormart.in','Bharat@123')">🎪 Organizer</button>
+                        <button type="button" class="demo-chip" onclick="fillDemoLogin('vendor@vendormart.in','Bharat@123')">🏪 Vendor</button>
+                        <button type="button" class="demo-chip" onclick="fillDemoLogin('customer@vendormart.in','Bharat@123')">🪪 Customer</button>
+                    </div>
+                </div>
+
+                <p style="text-align:center; margin:22px 0 0; font-size:0.9rem; color:var(--ink-muted);">
+                    New to VendorMart?
+                    <a th:href="@{/signup}" style="color:var(--maroon); font-weight:700;">Create an account →</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

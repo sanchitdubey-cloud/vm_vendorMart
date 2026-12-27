@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head(${event.title})}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="page-hero" th:style="'background: linear-gradient(120deg, rgba(14,23,40,0.92), rgba(88,18,29,0.78)), url(' + ${event.bannerImage} + ') center/cover;'">
+    <div class="container">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <span class="pill-glass" th:text="${event.eventCode}">BHF-2026</span>
+            <span class="pill-glass" th:text="${event.category}">Handloom</span>
+            <span class="pill-glass" th:text="'Theme: ' + ${event.themeState}">Rajasthan</span>
+            <span class="pill-mii" th:if="${event.makeInIndiaCertified}">✓ Make in India Certified</span>
+        </div>
+        <h1 th:text="${event.title}">Event Title</h1>
+        <p th:text="${event.tagline}">Event Tagline</p>
+    </div>
+</section>
+
+<section class="section" style="padding-top: 36px;">
+    <div class="container">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="detail-grid">
+            <!-- Left Main Column -->
+            <div>
+                <div class="panel reveal">
+                    <div class="panel-head">
+                        <h2>About This Brand Festival</h2>
+                        <span class="badge"
+                              th:classappend="${event.status.name() == 'OPEN' ? 'badge-emerald' : 'badge-maroon'}"
+                              th:text="${event.status.label}">OPEN</span>
+                    </div>
+                    <p style="font-size:0.98rem; line-height:1.78; color:var(--ink);" th:text="${event.description}"></p>
+
+                    <div th:if="${!#lists.isEmpty(event.highlightList)}" style="margin-top:20px;">
+                        <strong style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.1em; color:var(--maroon);">Cultural Highlights</strong>
+                        <div class="chip-list">
+                            <span th:each="h : ${event.highlightList}" class="highlight-chip" th:text="'✦ ' + ${h}"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Venue & Host Details -->
+                <div class="panel reveal">
+                    <div class="panel-head"><h2>Venue &amp; Organizer Details</h2></div>
+                    <div class="form-grid">
+                        <div>
+                            <small style="color:var(--maroon); font-weight:700; text-transform:uppercase; font-size:0.72rem;">Venue</small>
+                            <p style="margin:2px 0 0; font-weight:700;" th:text="${event.venueName}"></p>
+                            <p style="margin:2px 0 0; font-size:0.9rem; color:var(--ink-muted);"
+                               th:text="${event.address} + ', ' + ${event.city} + ', ' + ${event.state} + ' – ' + ${event.pincode}"></p>
+                        </div>
+                        <div>
+                            <small style="color:var(--maroon); font-weight:700; text-transform:uppercase; font-size:0.72rem;">Dates &amp; Timings</small>
+                            <p style="margin:2px 0 0; font-weight:700;"
+                               th:text="${#temporals.format(event.startDate, 'dd MMMM yyyy')} + ' – ' + ${#temporals.format(event.endDate, 'dd MMMM yyyy')}"></p>
+                            <p style="margin:2px 0 0; font-size:0.9rem; color:var(--ink-muted);" th:text="'Daily: ' + ${event.dailyTimings}"></p>
+                        </div>
+                        <div>
+                            <small style="color:var(--maroon); font-weight:700; text-transform:uppercase; font-size:0.72rem;">Organized By</small>
+                            <p style="margin:2px 0 0; font-weight:700;"
+                               th:text="${event.organizer.organizationName != null ? event.organizer.organizationName : event.organizer.fullName}"></p>
+                            <p style="margin:2px 0 0; font-size:0.86rem; color:var(--ink-muted);" th:text="${event.organizer.fullName} + ' • ' + ${event.organizer.city}"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Registered Stalls Spotlight -->
+                <div class="panel reveal">
+                    <div class="panel-head">
+                        <h2>Participating Artisan Stalls</h2>
+                        <span class="badge badge-saffron" th:text="${#lists.size(vendorRegistrations)} + ' Confirmed'">0 Confirmed</span>
+                    </div>
+
+                    <p th:if="${#lists.isEmpty(vendorRegistrations)}" style="color:var(--ink-muted); margin:0;">
+                        Be the first small business owner to reserve a stall at this festival!
+                    </p>
+
+                    <div class="stall-grid" th:if="${!#lists.isEmpty(vendorRegistrations)}">
+                        <div class="stall-mini-card" th:each="reg : ${vendorRegistrations}">
+                            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                                <strong th:text="${reg.stallName}" style="color:var(--indigo);">Stall</strong>
+                                <span class="badge badge-brass" th:text="'Stall ' + ${reg.stallNumber}">A-01</span>
+                            </div>
+                            <small style="display:block; color:var(--maroon); font-weight:700; margin:4px 0;" th:text="${reg.stallCategory}"></small>
+                            <p style="margin:4px 0 0; font-size:0.84rem; color:var(--ink-muted);" th:text="${reg.productsShowcase}"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Action Sidebar -->
+            <div style="position: sticky; top: 96px;">
+                <!-- Vendor Stall CTA Card -->
+                <div class="panel reveal" style="border-top: 5px solid var(--saffron);">
+                    <span class="badge badge-saffron">For Small Businesses</span>
+                    <h3 class="display-font" style="margin:10px 0 4px; color:var(--indigo);">Host Your Shop Stall</h3>
+                    <p style="margin:0 0 14px; font-size:0.88rem; color:var(--ink-muted);">
+                        Standard 10×10 ft stall starting at
+                    </p>
+                    <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--maroon); margin-bottom:6px;"
+                         th:text="'₹' + ${#numbers.formatDecimal(event.stallFee, 0, 'COMMA', 0, 'POINT')}">₹3,500</div>
+                    <p style="font-size:0.82rem; color:var(--emerald); font-weight:700; margin:0 0 18px;"
+                       th:text="${event.availableStalls} + ' of ' + ${event.totalStalls} + ' stalls available'"></p>
+
+                    <th:block sec:authorize="hasRole('VENDOR')">
+                        <a th:if="${!alreadyRegistered and event.availableStalls > 0 and event.status.name() == 'OPEN'}"
+                           th:href="@{/vendor/events/{id}/register(id=${event.id})}" class="btn btn-saffron" style="width:100%;">
+                            🏪 Reserve Your Stall Now
+                        </a>
+                        <a th:if="${alreadyRegistered}" th:href="@{/vendor/dashboard}" class="btn btn-emerald" style="width:100%;">
+                            ✓ Stall Already Booked (View)
+                        </a>
+                    </th:block>
+                    <th:block sec:authorize="isAnonymous()">
+                        <a th:href="@{/signup(role='VENDOR')}" class="btn btn-saffron" style="width:100%;">
+                            Sign Up as Vendor to Book
+                        </a>
+                    </th:block>
+                    <th:block sec:authorize="hasAnyRole('ORGANIZER', 'CUSTOMER')">
+                        <small style="color:var(--ink-muted); display:block;">Switch to a Vendor account to book a stall here.</small>
+                    </th:block>
+                </div>
+
+                <!-- Customer Visitor Pass CTA Card -->
+                <div class="panel reveal reveal-delay-1" style="border-top: 5px solid var(--emerald);">
+                    <span class="badge badge-emerald">For Visitors &amp; Families</span>
+                    <h3 class="display-font" style="margin:10px 0 4px; color:var(--indigo);">Get QR Entry ID Pass</h3>
+                    <p style="margin:0 0 14px; font-size:0.88rem; color:var(--ink-muted);">
+                        Digital ID Card with QR Code, Name, Unique ID &amp; Event Details starting at
+                    </p>
+                    <div style="font-family:var(--font-display); font-size:2rem; font-weight:800; color:var(--emerald); margin-bottom:6px;"
+                         th:text="'₹' + ${#numbers.formatDecimal(event.passPrice, 0, 'COMMA', 0, 'POINT')}">₹199</div>
+                    <p style="font-size:0.82rem; color:var(--ink-muted); font-weight:700; margin:0 0 18px;"
+                       th:text="${event.availablePasses} + ' passes remaining'"></p>
+
+                    <th:block sec:authorize="hasRole('CUSTOMER')">
+                        <a th:if="${event.availablePasses > 0 and event.status.name() == 'OPEN'}"
+                           th:href="@{/customer/events/{id}/buy-pass(id=${event.id})}" class="btn btn-emerald" style="width:100%;">
+                            🪪 Buy Festival ID Pass
+                        </a>
+                    </th:block>
+                    <th:block sec:authorize="isAnonymous()">
+                        <a th:href="@{/signup(role='CUSTOMER')}" class="btn btn-emerald" style="width:100%;">
+                            Sign Up as Customer for Pass
+                        </a>
+                    </th:block>
+                    <th:block sec:authorize="hasAnyRole('ORGANIZER', 'VENDOR')">
+                        <small style="color:var(--ink-muted); display:block;">Visitor QR passes are issued to Customer accounts.</small>
+                    </th:block>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

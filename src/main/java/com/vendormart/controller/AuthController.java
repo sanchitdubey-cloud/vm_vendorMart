@@ -1,0 +1,168 @@
+package com.vendormart.controller;
+
+import com.vendormart.dto.SignupRequest;
+import com.vendormart.model.Role;
+import com.vendormart.model.User;
+import com.vendormart.service.UserService;
+import com.vendormart.util.IndiaConstants;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.core.Authentication;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+@Controller
+public class AuthController {
+
+    private final UserService userService;
+
+    @Value("${app.base-url:http://localhost:8080}")
+    private String appBaseUrl;
+
+    public AuthController(UserService userService) {
+        this.userService = userService;
+    }
+
+    @GetMapping("/login")
+    public String loginPage(Authentication authentication) {
+        if (authentication != null && authentication.isAuthenticated()
+                && !"anonymousUser".equals(authentication.getPrincipal())) {
+            return "redirect:/dashboard";
+        }
+        return "auth/login";
+    }
+
+    @GetMapping("/signup")
+    public String signupPage(@RequestParam(required = false, defaultValue = "CUSTOMER") String role,
+                             Model model) {
+        SignupRequest req = new SignupRequest();
+        try {
+            req.setRole(Role.valueOf(role.toUpperCase()));
+        } catch (IllegalArgumentException ignored) {
+            req.setRole(Role.CUSTOMER);
+        }
+        populateSignupLookups(model);
+        model.addAttribute("signupRequest", req);
+        return "auth/signup";
+    }
+
+    @PostMapping("/signup")
+    public String handleSignup(@Valid @ModelAttribute("signupRequest") SignupRequest signupRequest,
+                               BindingResult bindingResult,
+                               Model model,
+                               RedirectAttributes redirectAttributes) {
+        if (bindingResult.hasErrors()) {
+            populateSignupLookups(model);
+            return "auth/signup";
+        }
+        try {
+            User created = userService.registerUser(signupRequest);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Welcome to VendorMart, " + created.getFullName() + "! Your " + created.getRole().getDisplayName()
+                            + " account (" + created.getUniqueUserCode() + ") is ready. Please sign in.");
+            return "redirect:/login";
+        } catch (IllegalArgumentException ex) {
+            populateSignupLookups(model);
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "auth/signup";
+        }
+    }
+
+    @GetMapping("/forgot-password")
+    public String forgotPasswordPage() {
+        return "auth/forgot-password";
+    }
+
+    @PostMapping("/forgot-password")
+    public String handleForgotPassword(@RequestParam("email") String email, Model model) {
+        try {
+            String token = userService.createPasswordResetToken(email);
+            String resetPath = "/reset-password?token=" + token;
+            model.addAttribute("resetLink", resetPath);
+            model.addAttribute("fullResetUrl", appBaseUrl + resetPath);
+            model.addAttribute("successMessage",
+                    "A secure password reset link has been generated (valid for 30 minutes).");
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("errorMessage", ex.getMessage());
+        }
+        model.addAttribute("submittedEmail", email);
+        return "auth/forgot-password";
+    }
+
+    @GetMapping("/reset-password")
+    public String resetPasswordPage(@RequestParam("token") String token, Model model) {
+        try {
+            userService.validateResetToken(token);
+            model.addAttribute("token", token);
+            model.addAttribute("validToken", true);
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("validToken", false);
+            model.addAttribute("errorMessage", ex.getMessage());
+        }
+        return "auth/reset-password";
+    }
+
+    @PostMapping("/reset-password")
+    public String handleResetPassword(@RequestParam("token") String token,
+                                      @RequestParam("newPassword") String newPassword,
+                                      @RequestParam("confirmPassword") String confirmPassword,
+                                      Model model,
+                                      RedirectAttributes redirectAttributes) {
+        try {
+            userService.resetPassword(token, newPassword, confirmPassword);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Your password has been updated successfully! You can now sign in.");
+            return "redirect:/login";
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("token", token);
+            model.addAttribute("validToken", true);
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "auth/reset-password";
+        }
+    }
+
+    @GetMapping("/profile")
+    public String profilePage(Authentication authentication, Model model) {
+        User user = userService.findByEmail(authentication.getName()).orElseThrow();
+        model.addAttribute("user", user);
+        model.addAttribute("states", IndiaConstants.STATES_AND_UTS);
+        model.addAttribute("businessCategories", IndiaConstants.BUSINESS_CATEGORIES);
+        model.addAttribute("organizationTypes", IndiaConstants.ORGANIZATION_TYPES);
+        return "profile";
+    }
+
+    @PostMapping("/profile")
+    public String updateProfile(Authentication authentication,
+                                @RequestParam String fullName,
+                                @RequestParam String phone,
+                                @RequestParam String addressLine,
+                                @RequestParam String city,
+                                @RequestParam String state,
+                                @RequestParam String pincode,
+                                @RequestParam(required = false) String bio,
+                                @RequestParam(required = false) String orgOrBizName,
+                                @RequestParam(required = false) String categoryOrType,
+                                @RequestParam(required = false) String gstOrUdyam,
+                                @RequestParam(required = false) String websiteUrl,
+                                @RequestParam(required = false) String productDescription,
+                                @RequestParam(required = false) String interests,
+                                RedirectAttributes redirectAttributes) {
+        User user = userService.findByEmail(authentication.getName()).orElseThrow();
+        userService.updateProfile(user, fullName, phone, addressLine, city, state, pincode,
+                bio, orgOrBizName, categoryOrType, gstOrUdyam, websiteUrl, productDescription, interests);
+        redirectAttributes.addFlashAttribute("successMessage", "Your profile details have been updated.");
+        return "redirect:/profile";
+    }
+
+    private void populateSignupLookups(Model model) {
+        model.addAttribute("states", IndiaConstants.STATES_AND_UTS);
+        model.addAttribute("businessCategories", IndiaConstants.BUSINESS_CATEGORIES);
+        model.addAttribute("organizationTypes", IndiaConstants.ORGANIZATION_TYPES);
+    }
+}

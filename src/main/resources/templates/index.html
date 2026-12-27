@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Home — Bharat Haat & Swadeshi Brand Festival')}"></head>
+<body class="gate-locked">
+
+<!-- ======================================================================
+     GRAND INDIAN SHOP GATE OPENING OVERLAY
+     Website pops outward from inside carved teakwood & brass bazaar doors
+     ====================================================================== -->
+<div class="shop-gate-overlay" id="shopGateOverlay" aria-label="Opening Shop Gate Animation">
+    <div class="gate-sunburst"></div>
+    <div class="gate-arch-frame"></div>
+
+    <!-- Festive Marigold & Mango Leaf Toran -->
+    <div class="gate-toran">
+        <div class="toran-swag"></div>
+        <div class="toran-swag"></div>
+        <div class="toran-swag"></div>
+        <div class="toran-swag"></div>
+        <div class="toran-swag"></div>
+        <div class="toran-swag"></div>
+        <div class="toran-swag"></div>
+        <div class="toran-swag"></div>
+    </div>
+
+    <!-- Overhead Heritage Signboard -->
+    <div class="gate-signboard">
+        <small class="deva">स्वदेशी उत्सव • MAKE IN INDIA</small>
+        <strong>VENDORMART • BHARAT HAAT</strong>
+    </div>
+
+    <!-- Left Carved Haveli Shop Door -->
+    <div class="gate-door gate-door-left">
+        <div class="door-studs"><span></span><span></span><span></span><span></span></div>
+        <div class="door-panel door-panel-top">
+            <svg class="door-motif" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="46" stroke="#E8CA7A" stroke-width="2" stroke-dasharray="4 4"/>
+                <path d="M60 18C72 34 72 48 60 60C48 48 48 34 60 18Z" stroke="#F2A93B" stroke-width="2.2"/>
+                <path d="M102 60C86 72 72 72 60 60C72 48 86 48 102 60Z" stroke="#F2A93B" stroke-width="2.2"/>
+                <path d="M60 102C48 86 48 72 60 60C72 72 72 86 60 102Z" stroke="#F2A93B" stroke-width="2.2"/>
+                <path d="M18 60C34 48 48 48 60 60C48 72 34 72 18 60Z" stroke="#F2A93B" stroke-width="2.2"/>
+                <circle cx="60" cy="60" r="10" fill="#F2A93B"/>
+            </svg>
+        </div>
+        <div class="door-panel">
+            <svg class="door-motif" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="26" y="26" width="68" height="68" transform="rotate(45 60 60)" stroke="#E8CA7A" stroke-width="2"/>
+                <circle cx="60" cy="60" r="26" stroke="#F2A93B" stroke-width="2"/>
+                <circle cx="60" cy="60" r="6" fill="#E8CA7A"/>
+            </svg>
+        </div>
+        <div class="door-handle"></div>
+    </div>
+
+    <!-- Center Glowing Golden Seam -->
+    <div class="gate-seam-glow"></div>
+
+    <!-- Right Carved Haveli Shop Door -->
+    <div class="gate-door gate-door-right">
+        <div class="door-studs"><span></span><span></span><span></span><span></span></div>
+        <div class="door-panel door-panel-top">
+            <svg class="door-motif" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="60" cy="60" r="46" stroke="#E8CA7A" stroke-width="2" stroke-dasharray="4 4"/>
+                <path d="M60 18C72 34 72 48 60 60C48 48 48 34 60 18Z" stroke="#F2A93B" stroke-width="2.2"/>
+                <path d="M102 60C86 72 72 72 60 60C72 48 86 48 102 60Z" stroke="#F2A93B" stroke-width="2.2"/>
+                <path d="M60 102C48 86 48 72 60 60C72 72 72 86 60 102Z" stroke="#F2A93B" stroke-width="2.2"/>
+                <path d="M18 60C34 48 48 48 60 60C48 72 34 72 18 60Z" stroke="#F2A93B" stroke-width="2.2"/>
+                <circle cx="60" cy="60" r="10" fill="#F2A93B"/>
+            </svg>
+        </div>
+        <div class="door-panel">
+            <svg class="door-motif" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="26" y="26" width="68" height="68" transform="rotate(45 60 60)" stroke="#E8CA7A" stroke-width="2"/>
+                <circle cx="60" cy="60" r="26" stroke="#F2A93B" stroke-width="2"/>
+                <circle cx="60" cy="60" r="6" fill="#E8CA7A"/>
+            </svg>
+        </div>
+        <div class="door-handle"></div>
+    </div>
+
+    <!-- Center Brass Lock Medallion -->
+    <button type="button" class="gate-medallion" id="gateSealBtn" title="Open the Bazaar Gate">
+        <span class="chakra-icon">❈</span>
+        <strong>ENTER<br>BAZAAR</strong>
+        <span>Open Gate</span>
+    </button>
+
+    <button type="button" class="gate-skip-btn" id="gateSkipBtn">Skip Intro →</button>
+</div>
+
+<!-- Main Website Content Shell (pops out as gate opens!) -->
+<div class="page-shell">
+    <div th:replace="~{fragments/layout :: chrome}"></div>
+    <nav th:replace="~{fragments/layout :: navbar}" th:with="showReplayBtn=true"></nav>
+
+    <div class="container" th:if="${param.logout}">
+        <div class="alert alert-info">
+            <span>🙏</span>
+            <span>Namaste! You have been logged out safely. Visit again soon.</span>
+        </div>
+    </div>
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="hero-bg"></div>
+        <!-- Subtle Rotating Heritage Mandala -->
+        <svg class="hero-mandala" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="150" cy="150" r="142" stroke="#F2A93B" stroke-width="1.5" stroke-dasharray="6 6"/>
+            <circle cx="150" cy="150" r="118" stroke="#E8CA7A" stroke-width="1.5"/>
+            <circle cx="150" cy="150" r="88" stroke="#F2A93B" stroke-width="1.2"/>
+            <path d="M150 8L165 80L150 150L135 80Z" stroke="#E8CA7A" stroke-width="1.2"/>
+            <path d="M150 292L165 220L150 150L135 220Z" stroke="#E8CA7A" stroke-width="1.2"/>
+            <path d="M8 150L80 135L150 150L80 165Z" stroke="#E8CA7A" stroke-width="1.2"/>
+            <path d="M292 150L220 135L150 150L220 165Z" stroke="#E8CA7A" stroke-width="1.2"/>
+            <path d="M50 50L110 95L150 150L95 110Z" stroke="#F2A93B" stroke-width="1"/>
+            <path d="M250 50L205 110L150 150L190 95Z" stroke="#F2A93B" stroke-width="1"/>
+            <path d="M50 250L95 190L150 150L110 205Z" stroke="#F2A93B" stroke-width="1"/>
+            <path d="M250 250L190 205L150 150L205 190Z" stroke="#F2A93B" stroke-width="1"/>
+        </svg>
+
+        <div class="container hero-grid">
+            <div>
+                <div class="hero-eyebrow">🇮🇳 MAKE IN INDIA • VOCAL FOR LOCAL</div>
+                <p class="hero-motto">भारत के छोटे व्यवसायों और हस्तशिल्प का महा-उत्सव</p>
+                <h1>Where India's <em>Small Brands</em> &amp; Artisans Open Their Doors</h1>
+                <p class="hero-lead">
+                    Discover vibrant brand festivals across Bharat. Organizers host grand cultural haats, small business &amp; stall owners showcase authentic Made-in-India products, and visitors step in with instant QR-verified digital ID passes.
+                </p>
+
+                <div class="hero-ctas">
+                    <a th:href="@{/events}" class="btn btn-saffron btn-lg">Explore Festivals →</a>
+                    <a th:href="@{/signup(role='VENDOR')}" class="btn btn-ghost-light btn-lg">Book a Stall</a>
+                    <a th:href="@{/signup(role='ORGANIZER')}" class="btn btn-ghost-light btn-lg">Host an Event</a>
+                </div>
+
+                <div class="hero-stats">
+                    <div class="hero-stat">
+                        <strong th:text="${totalEvents} + '+'">6+</strong>
+                        <span>Active Festivals</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong th:text="${totalStallsBooked} + '+'">2+</strong>
+                        <span>Stalls Booked</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong>28</strong>
+                        <span>States Celebrated</span>
+                    </div>
+                    <div class="hero-stat">
+                        <strong th:text="${totalPassesIssued} + '+'">1+</strong>
+                        <span>QR ID Passes</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Role Gateway Card -->
+            <div class="hero-card">
+                <span class="badge badge-saffron" style="color: #FFE49E; background: rgba(242,169,59,0.2); border-color: rgba(242,169,59,0.45);">
+                    Choose Your Gateway
+                </span>
+                <h3 class="hero-card-title">One Courtyard, Three Journeys</h3>
+                <p style="margin:0; font-size:0.88rem; color:rgba(251,246,236,0.78);">
+                    Step directly into the festival as a host, stall owner, or visitor.
+                </p>
+
+                <div class="hero-role-list">
+                    <a th:href="@{/signup(role='ORGANIZER')}" class="hero-role-item">
+                        <div>
+                            <strong>🎪 Event Organizer</strong>
+                            <small>Host brand festivals &amp; manage stalls &amp; passes</small>
+                        </div>
+                        <span class="hero-role-arrow">→</span>
+                    </a>
+                    <a th:href="@{/signup(role='VENDOR')}" class="hero-role-item">
+                        <div>
+                            <strong>🏪 Vendor / Stall Owner</strong>
+                            <small>Showcase your Swadeshi shop &amp; reserve stalls</small>
+                        </div>
+                        <span class="hero-role-arrow">→</span>
+                    </a>
+                    <a th:href="@{/signup(role='CUSTOMER')}" class="hero-role-item">
+                        <div>
+                            <strong>🎫 Customer / Visitor</strong>
+                            <small>Get your QR ID Card pass with event details</small>
+                        </div>
+                        <span class="hero-role-arrow">→</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cultural Heritage Marquee Strip -->
+    <div class="culture-marquee">
+        <div class="marquee-track">
+            <span>✦ Make in India</span>
+            <span>✦ Vocal for Local</span>
+            <span>✦ Banarasi Silk</span>
+            <span>✦ Jaipur Blue Pottery</span>
+            <span>✦ Malabar Spices</span>
+            <span>✦ Assam Bamboo Craft</span>
+            <span>✦ Kutch Bandhani</span>
+            <span>✦ Moradabad Brassware</span>
+            <span>✦ Kolhapuri Heritage</span>
+            <span>✦ Dokra Tribal Art</span>
+            <span>✦ Make in India</span>
+            <span>✦ Vocal for Local</span>
+            <span>✦ Banarasi Silk</span>
+            <span>✦ Jaipur Blue Pottery</span>
+            <span>✦ Malabar Spices</span>
+            <span>✦ Assam Bamboo Craft</span>
+            <span>✦ Kutch Bandhani</span>
+            <span>✦ Moradabad Brassware</span>
+            <span>✦ Kolhapuri Heritage</span>
+            <span>✦ Dokra Tribal Art</span>
+        </div>
+    </div>
+
+    <!-- FEATURED UPCOMING BRAND FESTIVALS -->
+    <section class="section">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-kicker">Upcoming Swadeshi Melas</span>
+                <h2>Featured Brand Festivals Across Bharat</h2>
+                <p>Explore curated cultural markets where local brands meet thousands of enthusiastic visitors.</p>
+                <div class="ornate-divider"><span>❈</span></div>
+            </div>
+
+            <div class="events-grid">
+                <article th:each="ev, iter : ${featuredEvents}"
+                         class="event-card reveal"
+                         th:classappend="${'reveal-delay-' + ((iter.index % 3) + 1)}">
+                    <div class="event-thumb">
+                        <img th:src="${ev.bannerImage}" th:alt="${ev.title}">
+                        <div class="event-thumb-badges">
+                            <span class="pill-glass" th:text="${ev.themeState}">Rajasthan</span>
+                            <span class="pill-mii" th:if="${ev.makeInIndiaCertified}">✓ Make in India</span>
+                        </div>
+                    </div>
+                    <div class="event-body">
+                        <div class="event-meta-row">
+                            <span th:text="'📍 ' + ${ev.city} + ', ' + ${ev.state}">📍 Jaipur</span>
+                            <span th:text="'📅 ' + ${#temporals.format(ev.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(ev.endDate, 'dd MMM')}">📅 Dates</span>
+                        </div>
+                        <h3 th:text="${ev.title}">Festival Title</h3>
+                        <p th:text="${ev.tagline}">Tagline</p>
+                        <div class="event-pricing">
+                            <div>
+                                <span style="color:var(--ink-muted);">Stall from</span>
+                                <strong th:text="'₹' + ${#numbers.formatDecimal(ev.stallFee, 0, 'COMMA', 0, 'POINT')}">₹3,500</strong>
+                            </div>
+                            <div>
+                                <span style="color:var(--ink-muted);">Visitor Pass</span>
+                                <strong th:text="'₹' + ${#numbers.formatDecimal(ev.passPrice, 0, 'COMMA', 0, 'POINT')}">₹199</strong>
+                            </div>
+                        </div>
+                        <div class="event-footer">
+                            <span class="badge badge-emerald" th:text="${ev.availableStalls} + ' stalls left'">40 stalls left</span>
+                            <a th:href="@{/events/{id}(id=${ev.id})}" class="btn btn-primary btn-sm">View Festival →</a>
+                        </div>
+                    </div>
+                </article>
+            </div>
+
+            <div style="text-align:center; margin-top: 38px;" class="reveal">
+                <a th:href="@{/events}" class="btn btn-outline btn-lg">Browse All Brand Festivals →</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS — THREE PILLARS -->
+    <section class="section section-sand" id="how-it-works">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-kicker">How VendorMart Works</span>
+                <h2>Built for Small Businesses, Hosts &amp; Visitors</h2>
+                <p>Seamless digital tools paired with the warmth of a traditional Indian bazaar.</p>
+                <div class="ornate-divider"><span>❈</span></div>
+            </div>
+
+            <div class="pillars-grid">
+                <div class="pillar-card reveal reveal-delay-1">
+                    <div class="pillar-icon">🎪</div>
+                    <h3>For Event Organizers</h3>
+                    <p style="font-size:0.92rem; color:var(--ink-muted);">Launch a city-wide cultural festival or weekend craft bazaar in minutes.</p>
+                    <ul>
+                        <li>Dedicated "Host an Event" studio after login</li>
+                        <li>Configure stall capacity, fees &amp; visitor passes</li>
+                        <li>Track registered vendors &amp; issued QR passes live</li>
+                        <li>Showcase your state's cultural heritage theme</li>
+                    </ul>
+                    <a th:href="@{/signup(role='ORGANIZER')}" class="btn btn-primary btn-sm">Register as Organizer</a>
+                </div>
+
+                <div class="pillar-card reveal reveal-delay-2">
+                    <div class="pillar-icon">🏪</div>
+                    <h3>For Small Business &amp; Stall Owners</h3>
+                    <p style="font-size:0.92rem; color:var(--ink-muted);">Put your handmade or D2C Indian brand in front of thousands of real buyers.</p>
+                    <ul>
+                        <li>Discover festivals filtered by city &amp; craft category</li>
+                        <li>Pick Standard, Corner, or Pavilion stall sizes</li>
+                        <li>Instant Stall Number &amp; confirmation code</li>
+                        <li>Highlight your Udyam/GST &amp; craft origin story</li>
+                    </ul>
+                    <a th:href="@{/signup(role='VENDOR')}" class="btn btn-saffron btn-sm">Register as Vendor</a>
+                </div>
+
+                <div class="pillar-card reveal reveal-delay-3">
+                    <div class="pillar-icon">🪪</div>
+                    <h3>For Customers &amp; Visitors</h3>
+                    <p style="font-size:0.92rem; color:var(--ink-muted);">Support local creators and enter seamlessly with your personalized ID card pass.</p>
+                    <ul>
+                        <li>Choose General, Family, or VIP Artisan passes</li>
+                        <li>Instant digital ID Card with unique QR code</li>
+                        <li>Displays Name, Unique ID, Gate &amp; Event Details</li>
+                        <li>Print as PDF or download high-res PNG offline</li>
+                    </ul>
+                    <a th:href="@{/signup(role='CUSTOMER')}" class="btn btn-emerald btn-sm">Get Visitor Account</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- INDIAN CULTURAL DIVERSITY MOSAIC -->
+    <section class="section section-indigo" id="heritage">
+        <div class="container">
+            <div class="section-header reveal">
+                <span class="section-kicker">Unity in Diversity • विविधता में एकता</span>
+                <h2>Celebrating Every Craft Tradition of Bharat</h2>
+                <p>From Himalayan woollen looms to Malabar spice estates, VendorMart brings India's living heritage under one festival arch.</p>
+                <div class="ornate-divider"><span>❈</span></div>
+            </div>
+
+            <div class="states-grid">
+                <div class="state-tile reveal reveal-delay-1">
+                    <strong>Rajasthan</strong>
+                    <span>Blue Pottery, Bandhani, Kundan &amp; Block Print</span>
+                </div>
+                <div class="state-tile reveal reveal-delay-2">
+                    <strong>Uttar Pradesh</strong>
+                    <span>Banarasi Silk, Chikankari, Moradabad Brass</span>
+                </div>
+                <div class="state-tile reveal reveal-delay-3">
+                    <strong>Gujarat</strong>
+                    <span>Kutch Embroidery, Patola Silk &amp; Terracotta</span>
+                </div>
+                <div class="state-tile reveal reveal-delay-4">
+                    <strong>Tamil Nadu</strong>
+                    <span>Kanjeevaram Weaves, Tanjore Art &amp; Filter Coffee</span>
+                </div>
+                <div class="state-tile reveal reveal-delay-1">
+                    <strong>Assam &amp; Northeast</strong>
+                    <span>Cane &amp; Bamboo Craft, Muga Silk &amp; Organic Tea</span>
+                </div>
+                <div class="state-tile reveal reveal-delay-2">
+                    <strong>West Bengal</strong>
+                    <span>Kantha Stitch, Bankura Horses &amp; Muslin Cotton</span>
+                </div>
+                <div class="state-tile reveal reveal-delay-3">
+                    <strong>Kerala</strong>
+                    <span>Malabar Spices, Coir Decor &amp; Ayurvedic Wellness</span>
+                </div>
+                <div class="state-tile reveal reveal-delay-4">
+                    <strong>Maharashtra</strong>
+                    <span>Paithani Sarees, Warli Art &amp; Kolhapuri Leather</span>
+                </div>
+            </div>
+
+            <div class="reveal" style="margin-top: 48px; text-align:center; padding: 36px; border-radius: 22px; background: linear-gradient(125deg, rgba(122,30,44,0.65), rgba(224,123,32,0.32)); border: 1.5px solid rgba(232,202,122,0.45);">
+                <p class="deva" style="color:var(--brass-light); margin:0 0 6px; font-size:1.05rem;">आत्मनिर्भर भारत की ओर एक कदम</p>
+                <h3 class="display-font" style="margin:0 0 12px; font-size:clamp(1.5rem,3vw,2.2rem); color:#fff;">Ready to Host a Festival, Open a Stall, or Visit?</h3>
+                <p style="margin:0 auto 24px; max-width:600px; color:rgba(251,246,236,0.88);">
+                    Create your account today and stand beside thousands of small Indian entrepreneurs championing Make in India.
+                </p>
+                <div style="display:flex; justify-content:center; flex-wrap:wrap; gap:12px;">
+                    <a th:href="@{/signup}" class="btn btn-saffron btn-lg">Create Free Account</a>
+                    <a th:href="@{/login}" class="btn btn-ghost-light btn-lg">Sign In</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer th:replace="~{fragments/layout :: footer}"></footer>
+</div>
+</body>
+</html>

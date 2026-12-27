@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Buy Festival Pass')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="page-hero">
+    <div class="container">
+        <span class="pill-glass" th:text="${event.eventCode} + ' • OFFICIAL QR ID PASS'">EVENT</span>
+        <h1 th:text="'Get Your Pass for ' + ${event.title}">Buy Pass</h1>
+        <p th:text="${event.venueName} + ', ' + ${event.city} + ' • ' + ${#temporals.format(event.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(event.endDate, 'dd MMM yyyy')}"></p>
+    </div>
+</section>
+
+<section class="dash-wrap">
+    <div class="container" style="max-width:740px;">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Pass Holder Details (Printed on ID Card)</h2>
+                <span class="badge badge-emerald" th:text="${event.availablePasses} + ' passes left'"></span>
+            </div>
+
+            <form th:action="@{/customer/events/{id}/buy-pass(id=${event.id})}" th:object="${passForm}" method="post">
+                <div class="form-grid">
+                    <div class="form-group full">
+                        <label for="holderName">Full Name on ID Card <span class="req">*</span></label>
+                        <input id="holderName" th:field="*{holderName}" class="form-control" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('holderName')}" th:errors="*{holderName}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="holderEmail">Email Address <span class="req">*</span></label>
+                        <input id="holderEmail" th:field="*{holderEmail}" type="email" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="holderPhone">Mobile Number <span class="req">*</span></label>
+                        <input id="holderPhone" th:field="*{holderPhone}" class="form-control" maxlength="10" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('holderPhone')}" th:errors="*{holderPhone}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="holderCity">City <span class="req">*</span></label>
+                        <input id="holderCity" th:field="*{holderCity}" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="passType">Select Pass Tier <span class="req">*</span></label>
+                        <select id="passType" th:field="*{passType}" class="form-control" required>
+                            <option th:each="pt : ${passTypes}" th:value="${pt}" th:text="${pt.label}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full" style="background:var(--cream); padding:18px; border-radius:12px; border:1.5px solid var(--brass); display:flex; flex-direction:row; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+                        <div>
+                            <small style="color:var(--maroon); font-weight:800; text-transform:uppercase;">Assigned Entry Gate</small>
+                            <p id="calculatedEntryGate" style="margin:2px 0 0; font-weight:700; color:var(--indigo);">Gate A — Main Heritage Arch</p>
+                        </div>
+                        <div style="text-align:right;">
+                            <small style="color:var(--emerald); font-weight:800; text-transform:uppercase;">Pass Total</small>
+                            <strong id="calculatedPassPrice" th:attr="data-base=${event.passPrice}"
+                                    style="display:block; font-family:var(--font-display); font-size:1.9rem; color:var(--indigo);"
+                                    th:text="'₹' + ${#numbers.formatDecimal(event.passPrice, 0, 'COMMA', 0, 'POINT')}">₹199</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <p style="font-size:0.82rem; color:var(--ink-muted); margin:16px 0 0;">
+                    Instant issuance: After confirmation, your official digital ID Card with a scannable QR code, Unique ID, Name, and Event details is generated immediately.
+                </p>
+
+                <div style="display:flex; gap:12px; margin-top:20px; flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-emerald btn-lg">Confirm &amp; Generate ID Pass →</button>
+                    <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

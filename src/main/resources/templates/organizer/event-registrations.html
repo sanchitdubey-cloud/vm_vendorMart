@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Event Registrations')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="page-hero">
+    <div class="container" style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
+        <div>
+            <span class="pill-glass" th:text="${event.eventCode}">BHF</span>
+            <h1 th:text="${event.title}">Event</h1>
+            <p>Live roster of registered vendor stalls and issued QR visitor passes.</p>
+        </div>
+        <a th:href="@{/organizer/dashboard}" class="btn btn-ghost-light">← Back to Dashboard</a>
+    </div>
+</section>
+
+<section class="dash-wrap">
+    <div class="container">
+        <div class="panel">
+            <div class="panel-head">
+                <h2>🏪 Vendor Stall Registrations</h2>
+                <span class="badge badge-saffron" th:text="${#lists.size(vendorRegistrations)} + ' Stalls'">0</span>
+            </div>
+            <p th:if="${#lists.isEmpty(vendorRegistrations)}" style="color:var(--ink-muted); margin:0;">No vendors have registered stalls yet.</p>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(vendorRegistrations)}">
+                <table class="heritage-table">
+                    <thead>
+                        <tr>
+                            <th>Stall No.</th>
+                            <th>Reg Code</th>
+                            <th>Stall / Brand Name</th>
+                            <th>Owner</th>
+                            <th>Category</th>
+                            <th>Size</th>
+                            <th>Fee</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="reg : ${vendorRegistrations}">
+                            <td><span class="badge badge-brass" th:text="${reg.stallNumber}"></span></td>
+                            <td style="font-family:monospace; font-weight:700;" th:text="${reg.registrationCode}"></td>
+                            <td th:text="${reg.stallName}"></td>
+                            <td>
+                                <strong th:text="${reg.vendor.fullName}" style="display:block;"></strong>
+                                <small th:text="${reg.vendor.phone} + ' • ' + ${reg.vendor.email}" style="color:var(--ink-muted);"></small>
+                            </td>
+                            <td th:text="${reg.stallCategory}"></td>
+                            <td th:text="${reg.stallSize.label}"></td>
+                            <td th:text="'₹' + ${#numbers.formatDecimal(reg.feeAmount, 0, 'COMMA', 0, 'POINT')}"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>🪪 Issued Customer ID Passes</h2>
+                <span class="badge badge-emerald" th:text="${#lists.size(customerPasses)} + ' Passes'">0</span>
+            </div>
+            <p th:if="${#lists.isEmpty(customerPasses)}" style="color:var(--ink-muted); margin:0;">No visitor passes have been issued yet.</p>
+            <div class="table-wrap" th:if="${!#lists.isEmpty(customerPasses)}">
+                <table class="heritage-table">
+                    <thead>
+                        <tr>
+                            <th>Unique Pass ID</th>
+                            <th>Holder Name</th>
+                            <th>Contact</th>
+                            <th>Pass Tier</th>
+                            <th>Entry Gate</th>
+                            <th>Paid</th>
+                            <th>ID Card</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr th:each="p : ${customerPasses}">
+                            <td style="font-family:monospace; font-weight:700;" th:text="${p.uniquePassId}"></td>
+                            <td th:text="${p.holderName}"></td>
+                            <td>
+                                <span th:text="${p.holderPhone}" style="display:block;"></span>
+                                <small th:text="${p.holderCity}" style="color:var(--ink-muted);"></small>
+                            </td>
+                            <td><span class="badge badge-emerald" th:text="${p.passType.label}"></span></td>
+                            <td th:text="${p.entryGate}"></td>
+                            <td th:text="'₹' + ${#numbers.formatDecimal(p.amountPaid, 0, 'COMMA', 0, 'POINT')}"></td>
+                            <td>
+                                <a th:href="@{/passes/{id}(id=${p.uniquePassId})}" class="btn btn-outline btn-sm">View ID</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>

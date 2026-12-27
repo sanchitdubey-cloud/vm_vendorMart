@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register Stall')}"></head>
+<body class="gate-revealed">
+<div th:replace="~{fragments/layout :: chrome}"></div>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+
+<section class="page-hero">
+    <div class="container">
+        <span class="pill-glass" th:text="${event.eventCode} + ' • VENDOR REGISTRATION'">EVENT</span>
+        <h1 th:text="'Book a Stall at ' + ${event.title}">Book a Stall</h1>
+        <p th:text="${event.venueName} + ', ' + ${event.city} + ', ' + ${event.state} + ' • ' + ${#temporals.format(event.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(event.endDate, 'dd MMM yyyy')}"></p>
+    </div>
+</section>
+
+<section class="dash-wrap">
+    <div class="container" style="max-width:780px;">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="panel">
+            <div class="panel-head">
+                <h2>Stall Reservation Form</h2>
+                <span class="badge badge-emerald" th:text="${event.availableStalls} + ' stalls left'"></span>
+            </div>
+
+            <form th:action="@{/vendor/events/{id}/register(id=${event.id})}" th:object="${stallForm}" method="post">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="stallName">Stall / Brand Display Name <span class="req">*</span></label>
+                        <input id="stallName" th:field="*{stallName}" class="form-control" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('stallName')}" th:errors="*{stallName}"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="stallCategory">Product Category <span class="req">*</span></label>
+                        <select id="stallCategory" th:field="*{stallCategory}" class="form-control" required>
+                            <option th:each="cat : ${businessCategories}" th:value="${cat}" th:text="${cat}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="stallSize">Choose Stall Size <span class="req">*</span></label>
+                        <select id="stallSize" th:field="*{stallSize}" class="form-control" required>
+                            <option th:each="sz : ${stallSizes}" th:value="${sz}" th:text="${sz.label}"></option>
+                        </select>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="productsShowcase">Products You Will Showcase <span class="req">*</span></label>
+                        <textarea id="productsShowcase" th:field="*{productsShowcase}" class="form-control" required
+                                  placeholder="List the handcrafted, artisanal, or homegrown Indian products visitors can discover at your stall..."></textarea>
+                        <span class="field-error" th:if="${#fields.hasErrors('productsShowcase')}" th:errors="*{productsShowcase}"></span>
+                    </div>
+
+                    <div class="form-group full">
+                        <label for="specialRequirements">Special Requirements (Electricity, Plinths, Canopy)</label>
+                        <input id="specialRequirements" th:field="*{specialRequirements}" class="form-control"
+                               placeholder="Optional setup notes for the organizer">
+                    </div>
+
+                    <div class="form-group full" style="background:var(--cream); padding:18px; border-radius:12px; border:1.5px solid var(--brass); display:flex; flex-direction:row; justify-content:space-between; align-items:center;">
+                        <div>
+                            <small style="color:var(--maroon); font-weight:800; text-transform:uppercase;">Estimated Stall Fee</small>
+                            <p style="margin:2px 0 0; font-size:0.82rem; color:var(--ink-muted);">Includes canopy, lighting &amp; official stall number.</p>
+                        </div>
+                        <strong id="calculatedStallFee" th:attr="data-base=${event.stallFee}"
+                                style="font-family:var(--font-display); font-size:1.85rem; color:var(--indigo);"
+                                th:text="'₹' + ${#numbers.formatDecimal(event.stallFee, 0, 'COMMA', 0, 'POINT')}">₹3,500</strong>
+                    </div>
+                </div>
+
+                <div style="display:flex; gap:12px; margin-top:22px; flex-wrap:wrap;">
+                    <button type="submit" class="btn btn-saffron btn-lg">Confirm Stall Reservation →</button>
+                    <a th:href="@{/events/{id}(id=${event.id})}" class="btn btn-outline btn-lg">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+</body>
+</html>
