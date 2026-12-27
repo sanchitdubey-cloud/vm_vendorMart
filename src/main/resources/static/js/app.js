@@ -426,66 +426,22 @@ window.downloadIdCardPng = function () {
 
     // QR Code white card
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(838, 180, 310, 290);
+    ctx.fillRect(838, 200, 310, 356);
     ctx.strokeStyle = '#C99A3B';
     ctx.lineWidth = 3;
-    ctx.strokeRect(838, 180, 310, 290);
+    ctx.strokeRect(838, 200, 310, 356);
 
     if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
-        ctx.drawImage(qrImg, 885, 198, 216, 216);
+        ctx.drawImage(qrImg, 868, 224, 250, 250);
     }
     ctx.fillStyle = '#146B5C';
-    ctx.font = 'bold 16px sans-serif';
+    ctx.font = 'bold 17px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('SCAN TO VERIFY PASS', 993, 442);
+    ctx.fillText('SCAN TO VERIFY PASS', 993, 508);
     ctx.fillStyle = '#655045';
-    ctx.font = '13px sans-serif';
-    ctx.fillText('STATUS: ' + (d.status || 'ACTIVE'), 993, 461);
+    ctx.font = '14px sans-serif';
+    ctx.fillText('STATUS: ' + (d.status || 'ACTIVE'), 993, 534);
     ctx.textAlign = 'left';
-
-    // Mini India State Location Map box below QR
-    ctx.fillStyle = '#F6E9CE';
-    ctx.fillRect(838, 484, 310, 114);
-    ctx.strokeStyle = '#C99A3B';
-    ctx.lineWidth = 2.5;
-    ctx.strokeRect(838, 484, 310, 114);
-
-    if (d.mapPath && typeof Path2D !== 'undefined') {
-        ctx.save();
-        ctx.translate(850, 491);
-        ctx.scale(0.45, 0.45);
-        const mapPath = new Path2D(d.mapPath);
-        ctx.fillStyle = '#FFFDF8';
-        ctx.fill(mapPath);
-        ctx.strokeStyle = '#8E651A';
-        ctx.lineWidth = 4;
-        ctx.stroke(mapPath);
-
-        const px = parseFloat(d.pinX || '100');
-        const py = parseFloat(d.pinY || '110');
-        ctx.beginPath();
-        ctx.arc(px, py, 20, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(224,123,32,0.32)';
-        ctx.fill();
-        ctx.beginPath();
-        ctx.arc(px, py, 10, 0, Math.PI * 2);
-        ctx.fillStyle = '#7A1E2C';
-        ctx.fill();
-        ctx.strokeStyle = '#FFFDF8';
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.restore();
-    }
-
-    ctx.fillStyle = '#7A1E2C';
-    ctx.font = 'bold 13px sans-serif';
-    ctx.fillText('EVENT STATE', 955, 526);
-    ctx.fillStyle = '#152238';
-    ctx.font = 'bold 20px Georgia, serif';
-    ctx.fillText((d.eventState || '').slice(0, 18), 955, 554);
-    ctx.fillStyle = '#655045';
-    ctx.font = '600 14px sans-serif';
-    ctx.fillText((d.venue || '').split(',').pop().trim().slice(0, 20), 955, 578);
 
     // Footer band
     ctx.fillStyle = 'rgba(21, 34, 56, 0.08)';

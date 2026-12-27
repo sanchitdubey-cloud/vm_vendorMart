@@ -677,51 +677,6 @@ body.gate-revealed .page-shell {
   padding: 18px;
 }
 
-.id-right-col {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.id-state-map-card {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: linear-gradient(135deg, #FFFDF8, #F4E6CA);
-  border: 1.5px solid var(--brass);
-  border-radius: 14px;
-  padding: 8px 12px;
-  box-shadow: 0 6px 16px -10px rgba(21, 34, 56, 0.25);
-}
-
-.india-mini-svg {
-  width: 68px;
-  height: 75px;
-  flex-shrink: 0;
-}
-
-.id-state-map-label small {
-  display: block;
-  font-size: 0.62rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--maroon);
-}
-
-.id-state-map-label strong {
-  display: block;
-  font-size: 0.9rem;
-  color: var(--indigo);
-  line-height: 1.15;
-}
-
-.id-state-map-label span {
-  display: block;
-  font-size: 0.74rem;
-  color: var(--ink-muted);
-}
-
 .btn-primary {
   background: linear-gradient(135deg, var(--maroon), #A1283B);
   color: #FFFDF8;
