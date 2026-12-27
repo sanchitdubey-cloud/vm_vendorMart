@@ -2,6 +2,9 @@
 
 > **Make in India • Vocal for Local • Celebrating Bharat's Small Businesses & Cultural Heritage**
 
+- **Live Website (Railway)**: https://vm-vendormart-production.up.railway.app
+- **Interactive PDF Feature & README Guide**: [docs/vm_vendorMart_Guide.pdf](docs/vm_vendorMart_Guide.pdf)
+
 A full-stack **Java + Spring Boot + MySQL** web platform where **event organizers** host cultural brand festivals, **small business & stall owners (vendors)** showcase their products and book stalls, and **customers** explore events and buy digital passes issued as **QR-coded Event ID Cards**.
 
 ---
