@@ -73,13 +73,13 @@ public class UserService {
 
         if (req.getRole() == Role.ORGANIZER) {
             user.setOrganizationName(trimOrNull(req.getOrganizationName()));
-            user.setOrganizationType(trimOrNull(req.getOrganizationType()));
+            user.setOrganizationType(resolveOther(req.getOrganizationType(), req.getOtherOrganizationType()));
             user.setOrganizerLicense(trimOrNull(req.getOrganizerLicense()));
             user.setGstOrUdyamNumber(trimOrNull(req.getGstOrUdyamNumber()));
             user.setWebsiteUrl(trimOrNull(req.getWebsiteUrl()));
         } else if (req.getRole() == Role.VENDOR) {
             user.setBusinessName(trimOrNull(req.getBusinessName()));
-            user.setBusinessCategory(trimOrNull(req.getBusinessCategory()));
+            user.setBusinessCategory(resolveOther(req.getBusinessCategory(), req.getOtherBusinessCategory()));
             user.setCraftOriginState(trimOrNull(req.getCraftOriginState()));
             user.setYearsInBusiness(req.getYearsInBusiness());
             user.setProductDescription(trimOrNull(req.getProductDescription()));
@@ -87,7 +87,7 @@ public class UserService {
             user.setWebsiteUrl(trimOrNull(req.getWebsiteUrl()));
         } else {
             user.setInterests(trimOrNull(req.getInterests()));
-            user.setIdProofType(trimOrNull(req.getIdProofType()));
+            user.setIdProofType(resolveOther(req.getIdProofType(), req.getOtherIdProofType()));
             user.setIdProofLast4(trimOrNull(req.getIdProofLast4()));
         }
 
@@ -192,6 +192,13 @@ public class UserService {
 
     private boolean isBlank(String s) {
         return s == null || s.trim().isEmpty();
+    }
+
+    private String resolveOther(String selected, String customValue) {
+        if ("Other".equalsIgnoreCase(selected != null ? selected.trim() : "") && !isBlank(customValue)) {
+            return customValue.trim();
+        }
+        return trimOrNull(selected);
     }
 
     private String trimOrNull(String s) {

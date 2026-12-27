@@ -81,6 +81,12 @@ public class VendorController {
         }
         User vendor = userService.findByEmail(authentication.getName()).orElseThrow();
         try {
+            if ("Other".equalsIgnoreCase(form.getStallCategory() != null ? form.getStallCategory().trim() : "")) {
+                if (form.getOtherStallCategory() == null || form.getOtherStallCategory().isBlank()) {
+                    throw new IllegalArgumentException("Please enter your custom product category in the 'Other' field.");
+                }
+                form.setStallCategory(form.getOtherStallCategory().trim());
+            }
             VendorRegistration reg = eventService.registerVendorStall(event, vendor, form);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Stall confirmed! Stall No. " + reg.getStallNumber() + " (" + reg.getRegistrationCode()

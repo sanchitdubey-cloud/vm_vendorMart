@@ -54,11 +54,13 @@ public class SignupRequest {
     // Organizer-specific fields
     private String organizationName;
     private String organizationType;
+    private String otherOrganizationType;
     private String organizerLicense;
 
     // Vendor-specific fields
     private String businessName;
     private String businessCategory;
+    private String otherBusinessCategory;
     private String craftOriginState;
     private Integer yearsInBusiness;
     private String productDescription;
@@ -70,12 +72,13 @@ public class SignupRequest {
     // Customer-specific fields
     private String interests;
     private String idProofType;
+    private String otherIdProofType;
     private String idProofLast4;
 
     private String bio;
 
     @AssertTrue(message = "Please accept the Make in India & community guidelines pledge")
-    private boolean makeInIndiaPledge = true;
+    private boolean makeInIndiaPledge = false;
 
     public SignupRequest() {}
 
@@ -121,6 +124,9 @@ public class SignupRequest {
     public String getOrganizationType() { return organizationType; }
     public void setOrganizationType(String organizationType) { this.organizationType = organizationType; }
 
+    public String getOtherOrganizationType() { return otherOrganizationType; }
+    public void setOtherOrganizationType(String otherOrganizationType) { this.otherOrganizationType = otherOrganizationType; }
+
     public String getOrganizerLicense() { return organizerLicense; }
     public void setOrganizerLicense(String organizerLicense) { this.organizerLicense = organizerLicense; }
 
@@ -129,6 +135,9 @@ public class SignupRequest {
 
     public String getBusinessCategory() { return businessCategory; }
     public void setBusinessCategory(String businessCategory) { this.businessCategory = businessCategory; }
+
+    public String getOtherBusinessCategory() { return otherBusinessCategory; }
+    public void setOtherBusinessCategory(String otherBusinessCategory) { this.otherBusinessCategory = otherBusinessCategory; }
 
     public String getCraftOriginState() { return craftOriginState; }
     public void setCraftOriginState(String craftOriginState) { this.craftOriginState = craftOriginState; }
@@ -150,6 +159,9 @@ public class SignupRequest {
 
     public String getIdProofType() { return idProofType; }
     public void setIdProofType(String idProofType) { this.idProofType = idProofType; }
+
+    public String getOtherIdProofType() { return otherIdProofType; }
+    public void setOtherIdProofType(String otherIdProofType) { this.otherIdProofType = otherIdProofType; }
 
     public String getIdProofLast4() { return idProofLast4; }
     public void setIdProofLast4(String idProofLast4) { this.idProofLast4 = idProofLast4; }

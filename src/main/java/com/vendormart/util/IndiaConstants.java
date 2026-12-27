@@ -25,7 +25,8 @@ public final class IndiaConstants {
             "Swadeshi Tech & Startups",
             "Tribal Art & Jewellery",
             "Eco Bamboo & Organic",
-            "Grand Brand Festival"
+            "Grand Brand Festival",
+            "Other"
     );
 
     public static final List<String> BUSINESS_CATEGORIES = List.of(
@@ -38,7 +39,8 @@ public final class IndiaConstants {
             "Folk Paintings & Home Decor",
             "Leather, Footwear & Accessories",
             "Swadeshi D2C / Startup Brand",
-            "Toys, Wooden Craft & Games"
+            "Toys, Wooden Craft & Games",
+            "Other"
     );
 
     public static final List<String> ORGANIZATION_TYPES = List.of(
@@ -47,7 +49,8 @@ public final class IndiaConstants {
             "Private Event Management",
             "Artisan Self-Help Cooperative",
             "State Tourism / Heritage Trust",
-            "University / Startup Incubator"
+            "University / Startup Incubator",
+            "Other"
     );
 
     public static final List<String> BANNER_OPTIONS = List.of(

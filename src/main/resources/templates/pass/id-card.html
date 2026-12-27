@@ -28,6 +28,10 @@
                   data-entry-gate=${pass.entryGate},
                   data-timings=${event.dailyTimings},
                   data-event-code=${event.eventCode},
+                  data-event-state=${event.state},
+                  data-map-path=${indiaMapPath},
+                  data-pin-x=${statePin.x},
+                  data-pin-y=${statePin.y},
                   data-status=${pass.status}">
         <div class="id-tiranga-strip"></div>
 
@@ -84,12 +88,30 @@
                 </div>
             </div>
 
-            <div class="id-qr-box">
-                <img id="passQrImg" th:src="@{/passes/{id}/qr(id=${pass.uniquePassId})}"
-                     th:alt="'QR Verification Code for ' + ${pass.uniquePassId}">
-                <span>✓ Scan to Verify</span>
-                <small style="display:block; margin-top:4px; font-size:0.7rem; color:var(--ink-muted);"
-                       th:text="'STATUS: ' + ${pass.status}">ACTIVE</small>
+            <div class="id-right-col">
+                <div class="id-qr-box">
+                    <img id="passQrImg" th:src="@{/passes/{id}/qr(id=${pass.uniquePassId})}"
+                         th:alt="'QR Verification Code for ' + ${pass.uniquePassId}">
+                    <span>✓ Scan to Verify</span>
+                    <small style="display:block; margin-top:4px; font-size:0.7rem; color:var(--ink-muted);"
+                           th:text="'STATUS: ' + ${pass.status}">ACTIVE</small>
+                </div>
+
+                <!-- Mini India State Location Map -->
+                <div class="id-state-map-card" th:title="'Event Location: ' + ${event.city} + ', ' + ${event.state}">
+                    <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg" class="india-mini-svg">
+                        <path th:attr="d=${indiaMapPath}" fill="#F3E6CE" stroke="#8E651A" stroke-width="2.6" stroke-linejoin="round"/>
+                        <!-- Pulsing State Marker -->
+                        <circle th:attr="cx=${statePin.x}, cy=${statePin.y}" r="14" fill="rgba(224,123,32,0.28)"/>
+                        <circle th:attr="cx=${statePin.x}, cy=${statePin.y}" r="7" fill="#7A1E2C" stroke="#FFFDF8" stroke-width="2"/>
+                        <circle th:attr="cx=${statePin.x}, cy=${statePin.y}" r="2.6" fill="#F2A93B"/>
+                    </svg>
+                    <div class="id-state-map-label">
+                        <small>Event State</small>
+                        <strong th:text="${event.state}">Rajasthan</strong>
+                        <span th:text="${event.city}">Jaipur</span>
+                    </div>
+                </div>
             </div>
         </div>
 

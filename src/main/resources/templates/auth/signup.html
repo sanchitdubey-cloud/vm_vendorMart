@@ -114,10 +114,15 @@
 
                         <div class="form-group">
                             <label for="organizationType">Organization Type</label>
-                            <select id="organizationType" th:field="*{organizationType}" class="form-control">
+                            <select id="organizationType" th:field="*{organizationType}" class="form-control"
+                                    data-other-target="otherOrgTypeWrap">
                                 <option value="">Select Type</option>
                                 <option th:each="ot : ${organizationTypes}" th:value="${ot}" th:text="${ot}"></option>
                             </select>
+                            <div id="otherOrgTypeWrap" class="other-input-wrap" style="display:none; margin-top:8px;">
+                                <input type="text" th:field="*{otherOrganizationType}" class="form-control"
+                                       placeholder="Please specify your organization type...">
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -154,10 +159,15 @@
 
                         <div class="form-group">
                             <label for="businessCategory">Craft / Business Category</label>
-                            <select id="businessCategory" th:field="*{businessCategory}" class="form-control">
+                            <select id="businessCategory" th:field="*{businessCategory}" class="form-control"
+                                    data-other-target="otherBizCatWrap">
                                 <option value="">Select Category</option>
                                 <option th:each="bc : ${businessCategories}" th:value="${bc}" th:text="${bc}"></option>
                             </select>
+                            <div id="otherBizCatWrap" class="other-input-wrap" style="display:none; margin-top:8px;">
+                                <input type="text" th:field="*{otherBusinessCategory}" class="form-control"
+                                       placeholder="Please specify your business / craft category...">
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -197,13 +207,19 @@
 
                         <div class="form-group">
                             <label for="idProofType">Preferred ID Proof (for Event Entry)</label>
-                            <select id="idProofType" th:field="*{idProofType}" class="form-control">
+                            <select id="idProofType" th:field="*{idProofType}" class="form-control"
+                                    data-other-target="otherIdProofWrap">
                                 <option value="Aadhaar">Aadhaar Card</option>
                                 <option value="PAN">PAN Card</option>
                                 <option value="Driving Licence">Driving Licence</option>
                                 <option value="Voter ID">Voter ID</option>
                                 <option value="Passport">Passport</option>
+                                <option value="Other">Other</option>
                             </select>
+                            <div id="otherIdProofWrap" class="other-input-wrap" style="display:none; margin-top:8px;">
+                                <input type="text" th:field="*{otherIdProofType}" class="form-control"
+                                       placeholder="Please specify your ID proof type...">
+                            </div>
                         </div>
 
                         <div class="form-group">
@@ -237,18 +253,23 @@
 
                     <div class="form-group full" style="background:var(--cream); padding:14px 16px; border-radius:12px; border:1px solid var(--border-gold);">
                         <label style="display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-weight:600; color:var(--ink);">
-                            <input type="checkbox" th:field="*{makeInIndiaPledge}" style="margin-top:4px; accent-color: var(--emerald);">
+                            <input type="checkbox" id="makeInIndiaPledge" th:field="*{makeInIndiaPledge}"
+                                   style="margin-top:4px; accent-color: var(--emerald); width:18px; height:18px; flex-shrink:0;">
                             <span>
-                                I pledge to uphold the spirit of <strong>Make in India &amp; Vocal for Local</strong> — respecting authentic artisans, small business owners, and India's cultural heritage.
+                                I pledge to uphold the spirit of <strong>Make in India &amp; Vocal for Local</strong> — respecting authentic artisans, vendors, small business owners, and India's cultural heritage.
                             </span>
                         </label>
                         <span class="field-error" th:if="${#fields.hasErrors('makeInIndiaPledge')}" th:errors="*{makeInIndiaPledge}"></span>
                     </div>
                 </div>
 
-                <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:24px;">
+                <button type="submit" id="signupSubmitBtn" class="btn btn-primary btn-lg"
+                        style="width:100%; margin-top:24px;" disabled>
                     Create Account &amp; Enter VendorMart →
                 </button>
+                <p id="pledgeHint" style="text-align:center; margin:8px 0 0; font-size:0.8rem; color:var(--maroon); font-weight:600;">
+                    Please tick the Make in India &amp; respect-for-vendors pledge checkbox above to enable signup.
+                </p>
 
                 <p style="text-align:center; margin:18px 0 0; font-size:0.9rem; color:var(--ink-muted);">
                     Already have an account?

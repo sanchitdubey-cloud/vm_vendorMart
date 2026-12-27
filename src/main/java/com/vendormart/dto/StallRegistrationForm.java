@@ -14,6 +14,8 @@ public class StallRegistrationForm {
     @NotBlank(message = "Stall category is required")
     private String stallCategory;
 
+    private String otherStallCategory;
+
     @NotNull(message = "Please select a stall size")
     private StallSize stallSize = StallSize.STANDARD_10x10;
 
@@ -31,6 +33,9 @@ public class StallRegistrationForm {
 
     public String getStallCategory() { return stallCategory; }
     public void setStallCategory(String stallCategory) { this.stallCategory = stallCategory; }
+
+    public String getOtherStallCategory() { return otherStallCategory; }
+    public void setOtherStallCategory(String otherStallCategory) { this.otherStallCategory = otherStallCategory; }
 
     public StallSize getStallSize() { return stallSize; }
     public void setStallSize(StallSize stallSize) { this.stallSize = stallSize; }

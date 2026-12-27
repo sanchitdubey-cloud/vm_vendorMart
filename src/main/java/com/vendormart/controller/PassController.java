@@ -6,6 +6,7 @@ import com.vendormart.model.User;
 import com.vendormart.service.EventService;
 import com.vendormart.service.QrCodeService;
 import com.vendormart.service.UserService;
+import com.vendormart.util.IndiaStateMapUtil;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -50,6 +51,8 @@ public class PassController {
 
         model.addAttribute("pass", pass);
         model.addAttribute("event", pass.getEvent());
+        model.addAttribute("indiaMapPath", IndiaStateMapUtil.INDIA_SVG_PATH);
+        model.addAttribute("statePin", IndiaStateMapUtil.getPinForState(pass.getEvent().getState()));
         return "pass/id-card";
     }
 

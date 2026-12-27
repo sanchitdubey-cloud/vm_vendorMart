@@ -27,7 +27,7 @@ public class SecurityConfig {
                 .requestMatchers(
                         "/", "/events", "/events/*",
                         "/login", "/signup", "/forgot-password", "/reset-password",
-                        "/verify/*", "/passes/*/qr",
+                        "/verify/*", "/passes/*/qr", "/banners/*",
                         "/css/**", "/js/**", "/images/**", "/error"
                 ).permitAll()
                 .requestMatchers("/organizer/**").hasRole("ORGANIZER")

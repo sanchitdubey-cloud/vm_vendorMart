@@ -148,14 +148,18 @@ public class AuthController {
                                 @RequestParam(required = false) String bio,
                                 @RequestParam(required = false) String orgOrBizName,
                                 @RequestParam(required = false) String categoryOrType,
+                                @RequestParam(required = false) String otherCategoryOrType,
                                 @RequestParam(required = false) String gstOrUdyam,
                                 @RequestParam(required = false) String websiteUrl,
                                 @RequestParam(required = false) String productDescription,
                                 @RequestParam(required = false) String interests,
                                 RedirectAttributes redirectAttributes) {
         User user = userService.findByEmail(authentication.getName()).orElseThrow();
+        String resolvedCategory = ("Other".equalsIgnoreCase(categoryOrType != null ? categoryOrType.trim() : "")
+                && otherCategoryOrType != null && !otherCategoryOrType.isBlank())
+                ? otherCategoryOrType.trim() : categoryOrType;
         userService.updateProfile(user, fullName, phone, addressLine, city, state, pincode,
-                bio, orgOrBizName, categoryOrType, gstOrUdyam, websiteUrl, productDescription, interests);
+                bio, orgOrBizName, resolvedCategory, gstOrUdyam, websiteUrl, productDescription, interests);
         redirectAttributes.addFlashAttribute("successMessage", "Your profile details have been updated.");
         return "redirect:/profile";
     }

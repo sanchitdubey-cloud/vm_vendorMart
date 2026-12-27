@@ -33,9 +33,14 @@
 
                     <div class="form-group">
                         <label for="stallCategory">Product Category <span class="req">*</span></label>
-                        <select id="stallCategory" th:field="*{stallCategory}" class="form-control" required>
+                        <select id="stallCategory" th:field="*{stallCategory}" class="form-control" required
+                                data-other-target="otherStallCatWrap">
                             <option th:each="cat : ${businessCategories}" th:value="${cat}" th:text="${cat}"></option>
                         </select>
+                        <div id="otherStallCatWrap" class="other-input-wrap" style="display:none; margin-top:8px;">
+                            <input type="text" th:field="*{otherStallCategory}" class="form-control"
+                                   placeholder="Please specify your product category...">
+                        </div>
                     </div>
 
                     <div class="form-group full">

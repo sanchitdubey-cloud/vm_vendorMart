@@ -24,6 +24,8 @@ public class EventForm {
     @NotBlank(message = "Please select a category")
     private String category;
 
+    private String otherCategory;
+
     @NotBlank(message = "Cultural theme state/region is required")
     private String themeState;
 
@@ -93,6 +95,9 @@ public class EventForm {
 
     public String getCategory() { return category; }
     public void setCategory(String category) { this.category = category; }
+
+    public String getOtherCategory() { return otherCategory; }
+    public void setOtherCategory(String otherCategory) { this.otherCategory = otherCategory; }
 
     public String getThemeState() { return themeState; }
     public void setThemeState(String themeState) { this.themeState = themeState; }

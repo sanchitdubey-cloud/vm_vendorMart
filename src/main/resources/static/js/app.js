@@ -8,7 +8,10 @@ document.addEventListener('DOMContentLoaded', () => {
     initScrollReveal();
     initShopGate();
     initSignupRoleTabs();
+    initPledgeGate();
+    initOtherDropdowns();
     initBannerPicker();
+    initCustomBannerPreview();
     initPriceCalculators();
 });
 
@@ -171,6 +174,9 @@ function initSignupRoleTabs() {
                     inp.removeAttribute('required');
                 }
             });
+            section.querySelectorAll('select[data-other-target]').forEach(sel => {
+                sel.dispatchEvent(new Event('change'));
+            });
         });
     };
 
@@ -181,7 +187,77 @@ function initSignupRoleTabs() {
     applyRole(roleInput.value || 'CUSTOMER');
 }
 
-/* ---- 6. Banner Picker on Organizer Event Form ---- */
+/* ---- 6. Pledge Checkbox Gate (Disable Signup Until Checked) ---- */
+function initPledgeGate() {
+    const checkbox = document.getElementById('makeInIndiaPledge');
+    const submitBtn = document.getElementById('signupSubmitBtn');
+    const hint = document.getElementById('pledgeHint');
+    if (!checkbox || !submitBtn) return;
+
+    const sync = () => {
+        const ok = checkbox.checked;
+        submitBtn.disabled = !ok;
+        if (hint) {
+            hint.style.display = ok ? 'none' : 'block';
+        }
+    };
+
+    checkbox.addEventListener('change', sync);
+    sync();
+}
+
+/* ---- 7. Conditional "Other" Text Input for Dropdowns ---- */
+function initOtherDropdowns() {
+    const selects = document.querySelectorAll('select[data-other-target]');
+    if (!selects.length) return;
+
+    selects.forEach(sel => {
+        const wrap = document.getElementById(sel.dataset.otherTarget);
+        if (!wrap) return;
+        const input = wrap.querySelector('input[type="text"]');
+
+        const sync = () => {
+            const isOther = sel.value === 'Other';
+            wrap.style.display = isOther ? 'block' : 'none';
+            if (input) {
+                if (isOther && !sel.disabled) {
+                    input.setAttribute('required', 'required');
+                } else {
+                    input.removeAttribute('required');
+                }
+            }
+        };
+
+        sel.addEventListener('change', sync);
+        sync();
+    });
+}
+
+/* ---- 8. Live Preview for Custom Banner Upload ---- */
+function initCustomBannerPreview() {
+    const fileInput = document.getElementById('customBannerFile');
+    const wrap = document.getElementById('customBannerPreviewWrap');
+    const preview = document.getElementById('customBannerPreview');
+    if (!fileInput || !wrap || !preview) return;
+
+    fileInput.addEventListener('change', () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) {
+            wrap.style.display = 'none';
+            preview.src = '';
+            return;
+        }
+        const reader = new FileReader();
+        reader.onload = e => {
+            preview.src = e.target.result;
+            wrap.style.display = 'block';
+            document.querySelectorAll('.banner-option').forEach(o => o.classList.remove('selected'));
+        };
+        reader.readAsDataURL(file);
+    });
+}
+
+/* ---- 9. Banner Picker on Organizer Event Form ---- */
 function initBannerPicker() {
     const options = document.querySelectorAll('.banner-option');
     if (!options.length) return;
@@ -350,22 +426,66 @@ window.downloadIdCardPng = function () {
 
     // QR Code white card
     ctx.fillStyle = '#FFFFFF';
-    ctx.fillRect(838, 200, 310, 356);
+    ctx.fillRect(838, 180, 310, 290);
     ctx.strokeStyle = '#C99A3B';
     ctx.lineWidth = 3;
-    ctx.strokeRect(838, 200, 310, 356);
+    ctx.strokeRect(838, 180, 310, 290);
 
     if (qrImg && qrImg.complete && qrImg.naturalWidth > 0) {
-        ctx.drawImage(qrImg, 868, 224, 250, 250);
+        ctx.drawImage(qrImg, 885, 198, 216, 216);
     }
     ctx.fillStyle = '#146B5C';
-    ctx.font = 'bold 17px sans-serif';
+    ctx.font = 'bold 16px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('SCAN TO VERIFY PASS', 993, 508);
+    ctx.fillText('SCAN TO VERIFY PASS', 993, 442);
     ctx.fillStyle = '#655045';
-    ctx.font = '14px sans-serif';
-    ctx.fillText('STATUS: ' + (d.status || 'ACTIVE'), 993, 534);
+    ctx.font = '13px sans-serif';
+    ctx.fillText('STATUS: ' + (d.status || 'ACTIVE'), 993, 461);
     ctx.textAlign = 'left';
+
+    // Mini India State Location Map box below QR
+    ctx.fillStyle = '#F6E9CE';
+    ctx.fillRect(838, 484, 310, 114);
+    ctx.strokeStyle = '#C99A3B';
+    ctx.lineWidth = 2.5;
+    ctx.strokeRect(838, 484, 310, 114);
+
+    if (d.mapPath && typeof Path2D !== 'undefined') {
+        ctx.save();
+        ctx.translate(850, 491);
+        ctx.scale(0.45, 0.45);
+        const mapPath = new Path2D(d.mapPath);
+        ctx.fillStyle = '#FFFDF8';
+        ctx.fill(mapPath);
+        ctx.strokeStyle = '#8E651A';
+        ctx.lineWidth = 4;
+        ctx.stroke(mapPath);
+
+        const px = parseFloat(d.pinX || '100');
+        const py = parseFloat(d.pinY || '110');
+        ctx.beginPath();
+        ctx.arc(px, py, 20, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(224,123,32,0.32)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(px, py, 10, 0, Math.PI * 2);
+        ctx.fillStyle = '#7A1E2C';
+        ctx.fill();
+        ctx.strokeStyle = '#FFFDF8';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.restore();
+    }
+
+    ctx.fillStyle = '#7A1E2C';
+    ctx.font = 'bold 13px sans-serif';
+    ctx.fillText('EVENT STATE', 955, 526);
+    ctx.fillStyle = '#152238';
+    ctx.font = 'bold 20px Georgia, serif';
+    ctx.fillText((d.eventState || '').slice(0, 18), 955, 554);
+    ctx.fillStyle = '#655045';
+    ctx.font = '600 14px sans-serif';
+    ctx.fillText((d.venue || '').split(',').pop().trim().slice(0, 20), 955, 578);
 
     // Footer band
     ctx.fillStyle = 'rgba(21, 34, 56, 0.08)';

@@ -1,9 +1,11 @@
 package com.vendormart.controller;
 
 import com.vendormart.dto.EventForm;
+import com.vendormart.model.BannerAsset;
 import com.vendormart.model.EventStatus;
 import com.vendormart.model.FestivalEvent;
 import com.vendormart.model.User;
+import com.vendormart.repository.BannerAssetRepository;
 import com.vendormart.service.EventService;
 import com.vendormart.service.UserService;
 import com.vendormart.util.IndiaConstants;
@@ -13,21 +15,31 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 
 @Controller
 @RequestMapping("/organizer")
 public class OrganizerController {
 
+    private static final Set<String> ALLOWED_BANNER_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+    private static final long MAX_BANNER_BYTES = 5L * 1024L * 1024L;
+
     private final EventService eventService;
     private final UserService userService;
+    private final BannerAssetRepository bannerAssetRepository;
 
-    public OrganizerController(EventService eventService, UserService userService) {
+    public OrganizerController(EventService eventService,
+                               UserService userService,
+                               BannerAssetRepository bannerAssetRepository) {
         this.eventService = eventService;
         this.userService = userService;
+        this.bannerAssetRepository = bannerAssetRepository;
     }
 
     @GetMapping("/dashboard")
@@ -61,6 +73,7 @@ public class OrganizerController {
     @PostMapping("/events/new")
     public String createEvent(@Valid @ModelAttribute("eventForm") EventForm form,
                               BindingResult bindingResult,
+                              @RequestParam(value = "customBannerFile", required = false) MultipartFile customBannerFile,
                               Authentication authentication,
                               Model model,
                               RedirectAttributes redirectAttributes) {
@@ -71,6 +84,7 @@ public class OrganizerController {
         }
         User organizer = userService.findByEmail(authentication.getName()).orElseThrow();
         try {
+            applyOtherCategoryAndBanner(form, customBannerFile);
             FestivalEvent created = eventService.createEvent(form, organizer);
             redirectAttributes.addFlashAttribute("successMessage",
                     "Event \"" + created.getTitle() + "\" (" + created.getEventCode() + ") is now live for Vendors & Visitors!");
@@ -127,6 +141,7 @@ public class OrganizerController {
     public String updateEvent(@PathVariable Long id,
                               @Valid @ModelAttribute("eventForm") EventForm form,
                               BindingResult bindingResult,
+                              @RequestParam(value = "customBannerFile", required = false) MultipartFile customBannerFile,
                               Authentication authentication,
                               Model model,
                               RedirectAttributes redirectAttributes) {
@@ -143,6 +158,7 @@ public class OrganizerController {
             return "organizer/event-form";
         }
         try {
+            applyOtherCategoryAndBanner(form, customBannerFile);
             eventService.updateEvent(event, form);
             redirectAttributes.addFlashAttribute("successMessage", "Event updated successfully!");
             return "redirect:/organizer/dashboard";
@@ -168,6 +184,33 @@ public class OrganizerController {
         model.addAttribute("vendorRegistrations", eventService.getEventVendorRegistrations(event));
         model.addAttribute("customerPasses", eventService.getEventCustomerPasses(event));
         return "organizer/event-registrations";
+    }
+
+    private void applyOtherCategoryAndBanner(EventForm form, MultipartFile customBannerFile) {
+        if ("Other".equalsIgnoreCase(form.getCategory() != null ? form.getCategory().trim() : "")) {
+            if (form.getOtherCategory() == null || form.getOtherCategory().isBlank()) {
+                throw new IllegalArgumentException("Please enter your custom festival category in the 'Other' field.");
+            }
+            form.setCategory(form.getOtherCategory().trim());
+        }
+
+        if (customBannerFile != null && !customBannerFile.isEmpty()) {
+            String ct = customBannerFile.getContentType();
+            if (ct == null || !ALLOWED_BANNER_TYPES.contains(ct.toLowerCase())) {
+                throw new IllegalArgumentException("Custom banner must be a JPG, PNG, or WebP image (recommended 1600×900 px).");
+            }
+            if (customBannerFile.getSize() > MAX_BANNER_BYTES) {
+                throw new IllegalArgumentException("Custom banner image must be 5 MB or smaller. Please resize it using the free tool linked below.");
+            }
+            try {
+                BannerAsset asset = bannerAssetRepository.save(
+                        new BannerAsset(ct.toLowerCase(), customBannerFile.getBytes(), customBannerFile.getOriginalFilename())
+                );
+                form.setBannerImage("/banners/" + asset.getId());
+            } catch (IOException ex) {
+                throw new IllegalArgumentException("Could not read uploaded banner image. Please try another file.");
+            }
+        }
     }
 
     private void populateFormLookups(Model model) {
