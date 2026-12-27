@@ -120,7 +120,8 @@ vm_vendorMart/
 ## Security Notes
 
 - `.env` is listed in `.gitignore` and must never be committed.
-- Passwords are hashed using **BCrypt**.
+- User passwords are never stored in plaintext — they are hashed using salted **BCrypt (strength 12)**.
+- Password reset tokens are stored in MySQL as **SHA-256 hashes** (`token_hash`), never as raw tokens.
 - Role-based access control enforces strict separation between `/organizer/**`, `/vendor/**`, and `/customer/**`.
 - CSRF protection is enabled across all forms via Spring Security + Thymeleaf.
 

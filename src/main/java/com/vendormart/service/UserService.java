@@ -6,6 +6,7 @@ import com.vendormart.model.Role;
 import com.vendormart.model.User;
 import com.vendormart.repository.PasswordResetTokenRepository;
 import com.vendormart.repository.UserRepository;
+import com.vendormart.util.TokenHashUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -109,17 +110,19 @@ public class UserService {
         }
         tokenRepository.saveAll(existing);
 
-        String token = UUID.randomUUID().toString().replace("-", "");
+        String rawToken = UUID.randomUUID().toString().replace("-", "");
+        String tokenHash = TokenHashUtil.sha256Hex(rawToken);
         PasswordResetToken resetToken = new PasswordResetToken(
-                token, user, LocalDateTime.now().plusMinutes(30));
+                tokenHash, user, LocalDateTime.now().plusMinutes(30));
         tokenRepository.save(resetToken);
 
         log.info("Password reset token generated for {} (expires in 30 mins)", user.getEmail());
-        return token;
+        return rawToken;
     }
 
-    public PasswordResetToken validateResetToken(String token) {
-        PasswordResetToken resetToken = tokenRepository.findByToken(token)
+    public PasswordResetToken validateResetToken(String rawToken) {
+        String tokenHash = TokenHashUtil.sha256Hex(rawToken);
+        PasswordResetToken resetToken = tokenRepository.findByTokenHash(tokenHash)
                 .orElseThrow(() -> new IllegalArgumentException("Invalid password reset link."));
         if (resetToken.isUsed()) {
             throw new IllegalArgumentException("This reset link has already been used.");
