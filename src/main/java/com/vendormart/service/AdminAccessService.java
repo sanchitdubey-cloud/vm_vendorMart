@@ -104,11 +104,11 @@ public class AdminAccessService {
         admin.setEmail(cleanEmail);
         admin.setPasswordHash(passwordEncoder.encode(password));
         admin.setPhone(phone == null || phone.isBlank() ? "0000000000" : phone.trim());
-        admin.setAddressLine("VendorMart Admin HQ");
+        admin.setAddressLine("MelaMitra Admin HQ");
         admin.setCity("New Delhi");
         admin.setState("Delhi (NCT)");
         admin.setPincode("110001");
-        admin.setOrganizationName("VendorMart Platform Administration");
+        admin.setOrganizationName("MelaMitra Platform Administration");
         admin.setMakeInIndiaPledge(true);
         admin.setEnabled(true);
         admin = userRepository.save(admin);

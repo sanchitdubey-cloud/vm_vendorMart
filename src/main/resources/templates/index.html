@@ -26,8 +26,7 @@
 
     <!-- Overhead Heritage Signboard -->
     <div class="gate-signboard">
-        <small class="deva">स्वदेशी उत्सव • MAKE IN INDIA</small>
-        <strong>VENDORMART • BHARAT HAAT</strong>
+        <img th:src="@{/images/melamitra-logo-light.svg}" alt="MelaMitra — Explore • Support • Celebrate" style="height:46px; width:auto; margin:0 auto;">
     </div>
 
     <!-- Left Carved Haveli Shop Door -->
@@ -104,7 +103,7 @@
     <!-- HERO SECTION -->
     <section class="hero">
         <div class="hero-bg"
-             th:style="${siteSettings != null && siteSettings.get('hero_banner_url') != null && !#strings.isEmpty(siteSettings.get('hero_banner_url'))} ? 'background-image: linear-gradient(125deg, rgba(14,23,40,0.88) 0%, rgba(122,30,44,0.68) 100%), url(' + ${siteSettings.get('hero_banner_url')} + ');' : ''"></div>
+             th:style="${siteSettings != null && siteSettings.get('hero_banner_url') != null && !#strings.isEmpty(siteSettings.get('hero_banner_url'))} ? 'background-image: linear-gradient(105deg, rgba(22,15,23,0.90) 0%, rgba(142,20,27,0.58) 52%, rgba(22,15,23,0.35) 100%), url(' + ${siteSettings.get('hero_banner_url')} + ');' : ''"></div>
         <!-- Subtle Rotating Heritage Mandala -->
         <svg class="hero-mandala" viewBox="0 0 300 300" fill="none" xmlns="http://www.w3.org/2000/svg">
             <circle cx="150" cy="150" r="142" stroke="#F2A93B" stroke-width="1.5" stroke-dasharray="6 6"/>
@@ -259,7 +258,7 @@
              th:if="${siteSettings == null || siteSettings.get('show_how_it_works') == 'true'}">
         <div class="container">
             <div class="section-header reveal">
-                <span class="section-kicker">How VendorMart Works</span>
+                <span class="section-kicker">How MelaMitra Works</span>
                 <h2>Built for Small Businesses, Hosts &amp; Visitors</h2>
                 <p>Seamless digital tools paired with the warmth of a traditional Indian bazaar.</p>
                 <div class="ornate-divider"><span>❈</span></div>
@@ -315,7 +314,7 @@
             <div class="section-header reveal">
                 <span class="section-kicker">Unity in Diversity • विविधता में एकता</span>
                 <h2>Celebrating Every Craft Tradition of Bharat</h2>
-                <p>From Himalayan woollen looms to Malabar spice estates, VendorMart brings India's living heritage under one festival arch.</p>
+                <p>From Himalayan woollen looms to Malabar spice estates, MelaMitra brings India's living heritage under one festival arch.</p>
                 <div class="ornate-divider"><span>❈</span></div>
             </div>
 

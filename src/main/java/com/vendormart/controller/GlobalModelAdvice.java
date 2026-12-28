@@ -47,9 +47,9 @@ public class GlobalModelAdvice {
     public String themeCss() {
         Map<String, String> s = siteSettingService.getSettingsMap();
         return String.format(":root { --maroon: %s; --saffron: %s; --indigo: %s; --emerald: %s; }",
-                safeHex(s.get("theme_primary_color"), "#7A1E2C"),
-                safeHex(s.get("theme_accent_color"), "#E07B20"),
-                safeHex(s.get("theme_indigo_color"), "#152238"),
+                safeHex(s.get("theme_primary_color"), "#8E141B"),
+                safeHex(s.get("theme_accent_color"), "#F3701A"),
+                safeHex(s.get("theme_indigo_color"), "#231924"),
                 safeHex(s.get("theme_emerald_color"), "#146B5C"));
     }
 

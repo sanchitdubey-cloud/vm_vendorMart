@@ -265,11 +265,11 @@ public class DataSeeder implements CommandLineRunner {
         mainAdmin.setEmail(cleanEmail);
         mainAdmin.setPasswordHash(passwordEncoder.encode(mainAdminPassword));
         mainAdmin.setPhone("9999900001");
-        mainAdmin.setAddressLine("VendorMart National Headquarters");
+        mainAdmin.setAddressLine("MelaMitra National Headquarters");
         mainAdmin.setCity("New Delhi");
         mainAdmin.setState("Delhi (NCT)");
         mainAdmin.setPincode("110001");
-        mainAdmin.setOrganizationName("VendorMart Platform Administration");
+        mainAdmin.setOrganizationName("MelaMitra Platform Administration");
         mainAdmin.setOrganizationType("Central Platform Authority");
         mainAdmin.setMakeInIndiaPledge(true);
         mainAdmin.setEnabled(true);

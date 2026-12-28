@@ -16,7 +16,7 @@
 }
 
 .admin-sidebar {
-  background-color: #0E1728;
+  background-color: #160F17;
   background: linear-gradient(180deg, var(--indigo-deep) 0%, var(--indigo) 100%);
   color: #FBF6EC;
   display: flex;
@@ -87,10 +87,10 @@
 }
 
 .admin-nav a.active {
-  background: linear-gradient(90deg, var(--maroon) 0%, #962637 100%);
+  background: linear-gradient(90deg, var(--maroon) 0%, #B11B24 100%);
   color: #FFFDF8;
-  box-shadow: 0 6px 18px -8px rgba(122, 30, 44, 0.8);
-  border: 1px solid rgba(232, 202, 122, 0.35);
+  box-shadow: 0 6px 18px -8px rgba(142, 20, 27, 0.8);
+  border: 1px solid rgba(243, 112, 26, 0.45);
 }
 
 .admin-sidebar-footer {

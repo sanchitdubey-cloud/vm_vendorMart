@@ -5,7 +5,8 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title} + ' | ' + ${siteSettings != null ? siteSettings.get('site_brand_name') : 'VendorMart'} + ' — Bharat Haat &amp; Swadeshi Brand Festival'">VendorMart</title>
+    <title th:text="${title} + ' | ' + ${siteSettings != null ? siteSettings.get('site_brand_name') : 'MelaMitra'} + ' — Explore • Support • Celebrate'">MelaMitra</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/melamitra-icon.svg}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <style th:if="${themeCss != null}" th:text="${themeCss}"></style>
 </head>
@@ -26,12 +27,8 @@
 <!-- Shared Navigation Bar -->
 <nav th:fragment="navbar" class="navbar">
     <div class="container nav-inner">
-        <a th:href="@{/}" class="brand">
-            <div class="brand-seal">VM</div>
-            <div class="brand-text">
-                <strong th:text="${siteSettings != null ? siteSettings.get('site_brand_name') : 'VendorMart'}">VendorMart</strong>
-                <small th:text="${siteSettings != null ? siteSettings.get('site_tagline') : 'Make in India • Bharat Haat'}">Make in India • Bharat Haat</small>
-            </div>
+        <a th:href="@{/}" class="brand" aria-label="MelaMitra Home">
+            <img th:src="@{/images/melamitra-logo.svg}" alt="MelaMitra — Explore • Support • Celebrate" class="brand-logo-full">
         </a>
 
         <div class="nav-links" id="navLinks">
@@ -103,11 +100,7 @@
         <div class="footer-grid">
             <div>
                 <div class="brand" style="margin-bottom: 14px;">
-                    <div class="brand-seal">VM</div>
-                    <div class="brand-text">
-                        <strong style="color: #FFFDF8;">VendorMart</strong>
-                        <small style="color: var(--brass-light);">स्वदेशी उत्सव • Make in India</small>
-                    </div>
+                    <img th:src="@{/images/melamitra-logo-light.svg}" alt="MelaMitra — Explore • Support • Celebrate" class="brand-logo-footer">
                 </div>
                 <p style="font-size: 0.9rem; line-height: 1.65; max-width: 340px;"
                    th:text="${siteSettings != null ? siteSettings.get('footer_about') : 'Connecting small business owners, master karigars, festival organizers, and conscious Indian shoppers across every state of Bharat.'}">
@@ -141,7 +134,7 @@
             <div>
                 <h4>Make in India Pledge</h4>
                 <p style="font-size: 0.86rem; line-height: 1.65;">
-                    Every stall listed on VendorMart empowers grassroots entrepreneurs, women cooperatives, and regional craft clusters from Kashmir to Kanyakumari.
+                    Every stall listed on MelaMitra empowers grassroots entrepreneurs, women cooperatives, and regional craft clusters from Kashmir to Kanyakumari.
                 </p>
                 <span class="badge badge-emerald" style="margin-top: 6px; color: #E8F8F4; background: rgba(20,107,92,0.5);">
                     🇮🇳 Vocal for Local
@@ -150,7 +143,7 @@
         </div>
 
         <div class="footer-bottom">
-            <span>© 2026 vm_vendorMart • Built with Java, Spring Boot &amp; MySQL.</span>
+            <span>© 2026 MelaMitra • Explore • Support • Celebrate</span>
             <span class="deva" style="color: var(--brass-light);"
                   th:text="${siteSettings != null ? siteSettings.get('footer_motto') : 'वसुधैव कुटुम्बकम् • आत्मनिर्भर भारत'}">वसुधैव कुटुम्बकम् • आत्मनिर्भर भारत</span>
         </div>
