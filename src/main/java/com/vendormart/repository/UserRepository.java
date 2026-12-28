@@ -14,4 +14,5 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findByRoleOrderByCreatedAtDesc(Role role);
     List<User> findAllByOrderByCreatedAtDesc();
     boolean existsByMainAdminTrue();
+    Optional<User> findFirstByMainAdminTrue();
 }

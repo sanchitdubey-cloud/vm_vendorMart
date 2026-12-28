@@ -242,10 +242,38 @@ public class DataSeeder implements CommandLineRunner {
     }
 
     private void ensureMainAdmin() {
-        if (userRepository.existsByMainAdminTrue()) {
+        String cleanEmail = mainAdminEmail.trim().toLowerCase();
+        String rawEnvEmail = System.getenv("ADMIN_EMAIL");
+        String rawEnvPassword = System.getenv("ADMIN_PASSWORD");
+        boolean hasExplicitEmail = rawEnvEmail != null && !rawEnvEmail.isBlank();
+        boolean hasExplicitPassword = rawEnvPassword != null && !rawEnvPassword.isBlank();
+
+        User currentMain = userRepository.findFirstByMainAdminTrue().orElse(null);
+        if (currentMain != null) {
+            boolean changed = false;
+            if (hasExplicitEmail && !cleanEmail.equalsIgnoreCase(currentMain.getEmail())) {
+                if (!userRepository.existsByEmailIgnoreCase(cleanEmail)) {
+                    currentMain.setEmail(cleanEmail);
+                    changed = true;
+                } else {
+                    log.warn("Cannot rename Main Admin to {} because another user already uses that email.", cleanEmail);
+                }
+            }
+            if (hasExplicitPassword && !passwordEncoder.matches(mainAdminPassword, currentMain.getPasswordHash())) {
+                currentMain.setPasswordHash(passwordEncoder.encode(mainAdminPassword));
+                changed = true;
+            }
+            if (!currentMain.isEnabled()) {
+                currentMain.setEnabled(true);
+                changed = true;
+            }
+            if (changed) {
+                userRepository.save(currentMain);
+                log.info("Synced Main Admin credentials from ADMIN_EMAIL / ADMIN_PASSWORD environment variables (email={}).",
+                        currentMain.getEmail());
+            }
             return;
         }
-        String cleanEmail = mainAdminEmail.trim().toLowerCase();
         User existing = userRepository.findByEmailIgnoreCase(cleanEmail).orElse(null);
         if (existing != null) {
             existing.setRole(Role.ADMIN);
