@@ -26,7 +26,7 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
                         "/", "/events", "/events/*",
-                        "/login", "/signup", "/forgot-password", "/reset-password",
+                        "/login", "/signup", "/forgot-password", "/reset-password", "/reset-password-otp",
                         "/verify/*", "/passes/*/qr", "/banners/*",
                         "/api/v1/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
                         "/actuator/health", "/actuator/info", "/manifest.webmanifest",
