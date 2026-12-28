@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Edit User')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('users')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1 th:text="'Edit User: ' + ${targetUser.fullName}">Edit User</h1>
+                <p th:text="${targetUser.email} + ' • ' + ${targetUser.role.displayName} + ' • ' + ${targetUser.uniqueUserCode}">Meta</p>
+            </div>
+            <a th:href="@{/admin/users}" class="btn btn-outline btn-sm">← Back to Users</a>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <form th:action="@{/admin/users/{id}/edit(id=${targetUser.id})}" method="post" class="admin-card">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:16px;">
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" name="fullName" class="form-control" th:value="${targetUser.fullName}" required>
+                </div>
+                <div class="form-group">
+                    <label>Phone</label>
+                    <input type="text" name="phone" class="form-control" th:value="${targetUser.phone}" required>
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Address Line</label>
+                    <input type="text" name="addressLine" class="form-control" th:value="${targetUser.addressLine}" required>
+                </div>
+                <div class="form-group">
+                    <label>City</label>
+                    <input type="text" name="city" class="form-control" th:value="${targetUser.city}" required>
+                </div>
+                <div class="form-group">
+                    <label>State</label>
+                    <select name="state" class="form-control">
+                        <option th:each="s : ${states}" th:value="${s}" th:text="${s}" th:selected="${s == targetUser.state}"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Pincode</label>
+                    <input type="text" name="pincode" class="form-control" th:value="${targetUser.pincode}" required>
+                </div>
+                <div class="form-group" th:if="${targetUser.role.name() == 'ORGANIZER' || targetUser.role.name() == 'ADMIN'}">
+                    <label>Organization Name</label>
+                    <input type="text" name="organizationName" class="form-control" th:value="${targetUser.organizationName}">
+                </div>
+                <div class="form-group" th:if="${targetUser.role.name() == 'VENDOR'}">
+                    <label>Business / Stall Name</label>
+                    <input type="text" name="businessName" class="form-control" th:value="${targetUser.businessName}">
+                </div>
+                <div class="form-group" th:if="${targetUser.role.name() == 'VENDOR'}">
+                    <label>Business Category</label>
+                    <input type="text" name="businessCategory" class="form-control" th:value="${targetUser.businessCategory}">
+                </div>
+                <div class="form-group">
+                    <label>GST / Udyam Number</label>
+                    <input type="text" name="gstOrUdyamNumber" class="form-control" th:value="${targetUser.gstOrUdyamNumber}">
+                </div>
+                <div class="form-group" style="grid-column: 1 / -1;">
+                    <label>Bio</label>
+                    <textarea name="bio" rows="3" class="form-control" th:text="${targetUser.bio}"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="switch-label">
+                        <input type="checkbox" name="enabled" value="true" th:checked="${targetUser.enabled}" th:disabled="${targetUser.mainAdmin}">
+                        <span>Account Active (Can Log In)</span>
+                    </label>
+                    <input type="hidden" name="enabled" value="true" th:if="${targetUser.mainAdmin}">
+                </div>
+            </div>
+
+            <div style="margin-top:20px; display:flex; gap:10px;">
+                <button type="submit" class="btn btn-primary">Save User Details</button>
+                <a th:href="@{/admin/users}" class="btn btn-outline">Cancel</a>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Audit Trail')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('audit')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>Admin Audit Trail</h1>
+                <p>Timestamped record of the latest 100 administrative actions stored in MySQL.</p>
+            </div>
+        </div>
+
+        <div class="admin-card">
+            <div th:if="${#lists.isEmpty(auditLogs)}" style="color:var(--ink-muted);">
+                No admin actions recorded yet.
+            </div>
+            <div class="admin-table-wrap" th:unless="${#lists.isEmpty(auditLogs)}">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>Actor</th>
+                        <th>Action</th>
+                        <th>Target Type</th>
+                        <th>Target Ref</th>
+                        <th>Details</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="log : ${auditLogs}">
+                        <td style="white-space:nowrap; font-size:0.8rem;" th:text="${#temporals.format(log.createdAt, 'dd MMM yyyy HH:mm:ss')}">Time</td>
+                        <td>
+                            <strong style="color:var(--indigo);" th:text="${log.actorName}">Actor</strong>
+                            <div style="font-size:0.75rem; color:var(--ink-muted);" th:text="${log.actorEmail}">email</div>
+                        </td>
+                        <td><span class="admin-pill admin-pill-indigo" th:text="${log.actionType}">ACTION</span></td>
+                        <td th:text="${log.targetType}">TARGET</td>
+                        <td><code style="font-size:0.75rem;" th:text="${log.targetRef}">ref</code></td>
+                        <td style="font-size:0.84rem;" th:text="${log.details}">Details</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

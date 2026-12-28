@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Website UI Controls')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('ui-settings')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>Website UI &amp; Theme Controls</h1>
+                <p>Toggle sections, customize copy, control the shop gate animation, announcement ribbon, theme colors &amp; signup access live from MySQL.</p>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <a th:href="@{/}" target="_blank" class="btn btn-outline btn-sm">Preview Live Site ↗</a>
+                <form th:action="@{/admin/ui-settings/reset}" method="post" onsubmit="return confirm('Reset ALL website UI settings back to heritage defaults?');">
+                    <button type="submit" class="btn btn-outline btn-sm" style="color:#B42318; border-color:#B42318;">Reset Defaults</button>
+                </form>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <form th:action="@{/admin/ui-settings}" method="post">
+            <div class="admin-card" th:each="entry : ${groupedSettings}">
+                <div class="admin-card-header">
+                    <h3 th:text="${entry.key}">Settings Group</h3>
+                    <button type="submit" class="btn btn-primary btn-sm">Save Changes</button>
+                </div>
+
+                <div class="ui-setting-row" th:each="setting : ${entry.value}">
+                    <div class="ui-setting-meta">
+                        <strong th:text="${setting.label}">Setting Label</strong>
+                        <small th:text="${setting.description}">Description</small>
+                        <div style="margin-top:4px;"><code style="font-size:0.7rem;" th:text="${setting.key}">key</code></div>
+                    </div>
+                    <div>
+                        <!-- BOOLEAN toggle -->
+                        <label th:if="${setting.valueType == 'BOOLEAN'}" class="switch-label">
+                            <input type="checkbox"
+                                   th:name="${'setting_' + setting.key}"
+                                   value="true"
+                                   th:checked="${setting.asBoolean()}">
+                            <span th:text="${setting.asBoolean() ? 'Enabled on website' : 'Hidden / Disabled'}">Enabled</span>
+                        </label>
+
+                        <!-- TEXTAREA -->
+                        <textarea th:if="${setting.valueType == 'TEXTAREA'}"
+                                  th:name="${'setting_' + setting.key}"
+                                  rows="3"
+                                  class="form-control"
+                                  th:text="${setting.value}"></textarea>
+
+                        <!-- COLOR -->
+                        <div th:if="${setting.valueType == 'COLOR'}" style="display:flex; align-items:center; gap:10px;">
+                            <input type="color"
+                                   th:name="${'setting_' + setting.key}"
+                                   th:value="${setting.value}"
+                                   style="width:54px; height:40px; padding:2px; border:1px solid var(--border-gold); border-radius:8px; cursor:pointer;">
+                            <code th:text="${setting.value}">#7A1E2C</code>
+                        </div>
+
+                        <!-- TEXT / URL / IMAGE -->
+                        <div th:if="${setting.valueType == 'TEXT' || setting.valueType == 'URL' || setting.valueType == 'IMAGE'}">
+                            <input type="text"
+                                   th:name="${'setting_' + setting.key}"
+                                   class="form-control"
+                                   th:value="${setting.value}">
+                            <div th:if="${setting.valueType == 'IMAGE'}" style="margin-top:8px; display:flex; align-items:center; gap:12px;">
+                                <img th:src="${setting.value}" alt="Preview" style="height:48px; width:86px; object-fit:cover; border-radius:6px; border:1px solid var(--border-gold);">
+                                <a th:href="@{/admin/banners}" style="font-size:0.8rem; color:var(--maroon); font-weight:700; text-decoration:underline;">Upload photo in Banner Studio →</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="position:sticky; bottom:18px; display:flex; justify-content:flex-end; z-index:20;">
+                <button type="submit" class="btn btn-primary btn-lg" style="box-shadow: 0 12px 30px -10px rgba(122,30,44,0.65);">
+                    💾 Save All Website UI Settings
+                </button>
+            </div>
+        </form>
+    </main>
+</div>
+</body>
+</html>

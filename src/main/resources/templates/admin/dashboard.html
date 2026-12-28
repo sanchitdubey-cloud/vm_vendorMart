@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Dashboard')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('dashboard')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>Platform Control Dashboard</h1>
+                <p>Full operational overview of VendorMart festivals, vendors, organizers, customers &amp; UI controls.</p>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <span class="admin-pill admin-pill-saffron"
+                      th:if="${currentUser.mainAdmin}">👑 Main Admin • Immutable Full Access</span>
+                <span class="admin-pill admin-pill-indigo"
+                      th:unless="${currentUser.mainAdmin}"
+                      th:text="'Access Level: ' + ${actorAccessLevel.displayName}">Access Level</span>
+                <a th:href="@{/}" class="btn btn-outline btn-sm" target="_blank">Open Live Site ↗</a>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="admin-kpi-grid">
+            <div class="admin-kpi">
+                <div class="admin-kpi-label">Brand Festivals</div>
+                <div class="admin-kpi-value" th:text="${totalEvents}">0</div>
+                <div class="admin-kpi-sub">Active &amp; archived listings</div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi-label">Organizers</div>
+                <div class="admin-kpi-value" th:text="${totalOrganizers}">0</div>
+                <div class="admin-kpi-sub">Verified festival hosts</div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi-label">Vendors</div>
+                <div class="admin-kpi-value" th:text="${totalVendors}">0</div>
+                <div class="admin-kpi-sub" th:text="${totalStalls} + ' stalls booked'">0 stalls booked</div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi-label">Customers</div>
+                <div class="admin-kpi-value" th:text="${totalCustomers}">0</div>
+                <div class="admin-kpi-sub" th:text="${totalPasses} + ' QR passes issued'">0 passes</div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi-label">Admin Team</div>
+                <div class="admin-kpi-value" th:text="${totalAdmins}">1</div>
+                <div class="admin-kpi-sub">DB-regulated permissions</div>
+            </div>
+            <div class="admin-kpi">
+                <div class="admin-kpi-label">Uploaded Banners</div>
+                <div class="admin-kpi-value" th:text="${totalBanners}">0</div>
+                <div class="admin-kpi-sub">Persisted in MySQL</div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>Quick Control Actions</h3>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:10px;">
+                <a th:if="${adminPermissions.contains('MANAGE_BANNERS')}" th:href="@{/admin/banners}" class="btn btn-primary btn-sm">🖼️ Change Banners &amp; Photos</a>
+                <a th:if="${adminPermissions.contains('MANAGE_EVENTS')}" th:href="@{/admin/events}" class="btn btn-saffron btn-sm">🎪 Edit Event Listings</a>
+                <a th:if="${adminPermissions.contains('MANAGE_USERS')}" th:href="@{/admin/users}" class="btn btn-emerald btn-sm">👥 Manage Users</a>
+                <a th:if="${adminPermissions.contains('MANAGE_UI_SETTINGS')}" th:href="@{/admin/ui-settings}" class="btn btn-outline btn-sm">🎨 Control Website UI</a>
+                <a th:if="${adminPermissions.contains('MANAGE_ADMINS')}" th:href="@{/admin/admins}" class="btn btn-outline btn-sm">🛡️ Delegate Admin Access</a>
+            </div>
+        </div>
+
+        <!-- Recent Festivals -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>Festival Listings Snapshot</h3>
+                <a th:if="${adminPermissions.contains('MANAGE_EVENTS')}" th:href="@{/admin/events}" class="btn btn-outline btn-sm">Manage All →</a>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Title</th>
+                        <th>City &amp; State</th>
+                        <th>Stalls</th>
+                        <th>Passes</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ev : ${recentEvents}">
+                        <td><code th:text="${ev.eventCode}">BHF-001</code></td>
+                        <td style="font-weight:600; color:var(--indigo);" th:text="${ev.title}">Festival</td>
+                        <td th:text="${ev.city} + ', ' + ${ev.state}">City</td>
+                        <td th:text="${ev.bookedStallsCount} + ' / ' + ${ev.totalStalls}">0 / 0</td>
+                        <td th:text="${ev.soldPassesCount} + ' / ' + ${ev.totalPasses}">0 / 0</td>
+                        <td><span class="admin-pill admin-pill-green" th:text="${ev.status}">OPEN</span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Recent Audit Logs -->
+        <div class="admin-card" th:if="${adminPermissions.contains('VIEW_AUDIT_LOGS')}">
+            <div class="admin-card-header">
+                <h3>Recent Admin Activity</h3>
+                <a th:href="@{/admin/audit}" class="btn btn-outline btn-sm">Full Audit Log →</a>
+            </div>
+            <div th:if="${#lists.isEmpty(recentLogs)}" style="color:var(--ink-muted); font-size:0.9rem;">
+                No admin actions recorded yet. Changes you make will be logged here automatically.
+            </div>
+            <div class="admin-table-wrap" th:unless="${#lists.isEmpty(recentLogs)}">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>When</th>
+                        <th>Actor</th>
+                        <th>Action</th>
+                        <th>Target</th>
+                        <th>Details</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="log : ${recentLogs}">
+                        <td style="white-space:nowrap; font-size:0.8rem;" th:text="${#temporals.format(log.createdAt, 'dd MMM HH:mm')}">Time</td>
+                        <td th:text="${log.actorName}">Admin</td>
+                        <td><span class="admin-pill admin-pill-indigo" th:text="${log.actionType}">ACTION</span></td>
+                        <td><code th:text="${log.targetRef}">ref</code></td>
+                        <td th:text="${log.details}">Details</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

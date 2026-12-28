@@ -1,6 +1,7 @@
 package com.vendormart.model;
 
 public enum Role {
+    ADMIN("Admin", "Platform Administrator"),
     ORGANIZER("Organizer", "Event Host & Festival Curator"),
     VENDOR("Vendor", "Small Business & Stall Owner"),
     CUSTOMER("Customer", "Festival Visitor & Pass Holder");

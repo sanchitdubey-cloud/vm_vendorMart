@@ -91,6 +91,7 @@ public class HomeController {
             return "redirect:/login";
         }
         return switch (user.getRole()) {
+            case ADMIN -> "redirect:/admin";
             case ORGANIZER -> "redirect:/organizer/dashboard";
             case VENDOR -> "redirect:/vendor/dashboard";
             case CUSTOMER -> "redirect:/customer/dashboard";
