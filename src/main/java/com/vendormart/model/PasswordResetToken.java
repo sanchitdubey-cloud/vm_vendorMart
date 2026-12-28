@@ -19,6 +19,12 @@ public class PasswordResetToken {
     @Column(name = "token_hash", nullable = false, unique = true, length = 64)
     private String tokenHash;
 
+    /**
+     * Stores the SHA-256 hash of the 6-digit OTP (never the raw OTP).
+     */
+    @Column(name = "otp_hash", length = 64)
+    private String otpHash;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
@@ -32,7 +38,12 @@ public class PasswordResetToken {
     public PasswordResetToken() {}
 
     public PasswordResetToken(String tokenHash, User user, LocalDateTime expiresAt) {
+        this(tokenHash, null, user, expiresAt);
+    }
+
+    public PasswordResetToken(String tokenHash, String otpHash, User user, LocalDateTime expiresAt) {
         this.tokenHash = tokenHash;
+        this.otpHash = otpHash;
         this.user = user;
         this.expiresAt = expiresAt;
         this.used = false;
@@ -47,6 +58,9 @@ public class PasswordResetToken {
 
     public String getTokenHash() { return tokenHash; }
     public void setTokenHash(String tokenHash) { this.tokenHash = tokenHash; }
+
+    public String getOtpHash() { return otpHash; }
+    public void setOtpHash(String otpHash) { this.otpHash = otpHash; }
 
     public User getUser() { return user; }
     public void setUser(User user) { this.user = user; }

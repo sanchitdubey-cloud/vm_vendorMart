@@ -19,7 +19,7 @@ A full-stack **Java 25 + Spring Boot 3.5 + MySQL** web platform where **event or
 - **Fluid Scroll-Reveal Motion**: Sections, festival cards, heritage pillars, and regional craft tiles animate smoothly as you scroll.
 - **Multi-Role Authentication & Security (Spring Security + BCrypt strength 12)**:
   - **Login** with quick demo fill buttons
-  - **Forgot Password & Reset Password** with expiring UUID tokens stored as **SHA-256 hashes**
+  - **Forgot Password & Reset Password** with **both a 6-digit OTP and an expiring reset link** stored as **SHA-256 hashes** (using either invalidates the other)
   - **Role-Tabbed Signup** with pledge-gated submit button, conditional `"Other"` dropdown inputs, and role-specific fields for **Organizer**, **Vendor**, and **Customer**
 - **DB-Backed Admin Console (`/admin/**`)**:
   - Granular permissions stored in MySQL (`admin_permission_grants`) with preset access levels (`SUPER_ADMIN`, `CONTENT_MANAGER`, `USER_MODERATOR`, `ANALYST`, `CUSTOM`) and immutable Main Admin protection
@@ -35,8 +35,10 @@ A full-stack **Java 25 + Spring Boot 3.5 + MySQL** web platform where **event or
   - `GET /api/v1/events` (search, filter, sort, paginate)
   - `GET /api/v1/events/{id}`
   - `GET /api/v1/passes/{uniquePassId}/verify`
-- **Graceful SMTP Email Service**:
-  - Sends welcome & password-reset emails automatically when `SMTP_HOST`, `SMTP_USERNAME`, and `SMTP_PASSWORD` are configured; safely logs as a no-op when unset.
+- **Graceful SMTP Email Service (Brevo / Gmail Ready)**:
+  - Sends **welcome**, **password-reset OTP + link**, **event-published**, **vendor stall confirmation**, **customer QR pass confirmation**, and **organizer booking alerts** automatically when `SMTP_HOST`, `SMTP_USERNAME`, and `SMTP_PASSWORD` are configured; safely logs as a no-op when unset.
+- **Footer Social Links (Admin-Editable)**:
+  - Clickable **Facebook, Instagram, WhatsApp, and X** icon buttons in the footer, editable live under **Admin Console → Website UI Controls → Footer & Contact**.
 - **Customer Portal & Official QR ID Card Pass**:
   - Instant printable & downloadable **Event ID Card** featuring ZXing QR code (`/verify/{uniquePassId}`), Holder Name, Unique Pass ID, Entry Gate, and full event details.
 - **Production-Ready Docker Container**:
