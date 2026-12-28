@@ -10,7 +10,7 @@
         <div class="auth-card reveal is-visible">
             <div class="auth-side">
                 <div>
-                    <span class="badge badge-saffron" style="color:#FFE49E; background:rgba(242,169,59,0.2);">🇮🇳 Welcome Back</span>
+                    <span class="badge badge-saffron" style="color:#FFE49E; background:rgba(242,169,59,0.2);">Welcome Back</span>
                     <h2>Step Back Inside the Bharat Haat</h2>
                     <p style="color:rgba(251,246,236,0.85); font-size:0.95rem; line-height:1.7;">
                         Sign in to host your next cultural brand festival, reserve a vendor stall for your small business, or access your QR-verified digital festival ID passes.
@@ -23,8 +23,11 @@
             </div>
 
             <div class="auth-form-pane">
+                <div style="margin-bottom:14px;">
+                    <img th:src="@{/images/melamitra-logo.svg}" alt="MelaMitra — Explore • Support • Celebrate" style="height:44px; width:auto;">
+                </div>
                 <span class="section-kicker" style="margin-bottom:4px;">Account Login</span>
-                <h1 class="display-font" style="margin:0 0 18px; color:var(--indigo); font-size:2rem;">Sign In to VendorMart</h1>
+                <h1 class="display-font" style="margin:0 0 18px; color:var(--indigo); font-size:2rem;">Sign In to MelaMitra</h1>
 
                 <div th:replace="~{fragments/layout :: alerts}"></div>
                 <div th:if="${param.error}" class="alert alert-error">
@@ -66,7 +69,7 @@
                 </div>
 
                 <p style="text-align:center; margin:22px 0 0; font-size:0.9rem; color:var(--ink-muted);">
-                    New to VendorMart?
+                    New to MelaMitra?
                     <a th:href="@{/signup}" style="color:var(--maroon); font-weight:700;">Create an account →</a>
                 </p>
             </div>

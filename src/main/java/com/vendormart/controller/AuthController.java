@@ -84,7 +84,7 @@ public class AuthController {
         try {
             User created = userService.registerUser(signupRequest);
             redirectAttributes.addFlashAttribute("successMessage",
-                    "Welcome to VendorMart, " + created.getFullName() + "! Your " + created.getRole().getDisplayName()
+                    "Welcome to MelaMitra, " + created.getFullName() + "! Your " + created.getRole().getDisplayName()
                             + " account (" + created.getUniqueUserCode() + ") is ready. Please sign in.");
             return "redirect:/login";
         } catch (IllegalArgumentException ex) {

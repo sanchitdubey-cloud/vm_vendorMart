@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 100" role="img" aria-label="MelaMitra Icon">
+  <title>MelaMitra</title>
+  <!-- Top diya / lotus diamond spark -->
+  <path d="M60 6 L66 15 L60 22 L54 15 Z" fill="#F3701A"/>
+  <path d="M47 22 C52 27 56 30 60 36 C64 30 68 27 73 22 C70 28 65 32 60 38 C55 32 50 28 47 22 Z" fill="#F3701A"/>
+  <!-- Left marigold-orange ribbon leg curving to center valley -->
+  <path d="M12 78 L25 38 C28 29 39 27 46 34 L63 54 L72 65 L59 76 C54 80 48 79 44 74 L35 61 L27 83 C25 89 19 91 14 88 C11 86 10 82 12 78 Z" fill="#F3701A"/>
+  <!-- Right crimson-maroon ribbon arch overlapping cleanly -->
+  <path d="M12 78 L25 38 C28 30 37 28 43 32 C34 34 30 40 27 49 L19 84 C16 86 11 83 12 78 Z" fill="#B52B1E" opacity="0.55"/>
+  <path d="M108 78 L95 38 C92 29 81 27 74 34 L48 64 C44 69 44 75 49 79 C53 82 59 81 63 76 L85 52 L93 83 C95 89 101 91 106 88 C109 86 110 82 108 78 Z" fill="#8E141B"/>
+  <!-- Small highlight curve for ribbon overlap depth -->
+  <path d="M46 64 L60 49 C57 56 54 62 52 67 C49 69 46 67 46 64 Z" fill="#6E0F15" opacity="0.35"/>
+</svg>

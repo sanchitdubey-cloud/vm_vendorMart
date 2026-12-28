@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 430 100" role="img" aria-label="MelaMitra — Explore, Support, Celebrate">
+  <title>MelaMitra — Explore • Support • Celebrate</title>
+  <!-- Icon mark tuned for dark backgrounds -->
+  <g transform="translate(4, 4) scale(0.92)">
+    <path d="M60 6 L66 15 L60 22 L54 15 Z" fill="#FFA447"/>
+    <path d="M47 22 C52 27 56 30 60 36 C64 30 68 27 73 22 C70 28 65 32 60 38 C55 32 50 28 47 22 Z" fill="#FFA447"/>
+    <path d="M12 78 L25 38 C28 29 39 27 46 34 L63 54 L72 65 L59 76 C54 80 48 79 44 74 L35 61 L27 83 C25 89 19 91 14 88 C11 86 10 82 12 78 Z" fill="#F3701A"/>
+    <path d="M108 78 L95 38 C92 29 81 27 74 34 L48 64 C44 69 44 75 49 79 C53 82 59 81 63 76 L85 52 L93 83 C95 89 101 91 106 88 C109 86 110 82 108 78 Z" fill="#C4252E"/>
+  </g>
+  <!-- Wordmark -->
+  <text x="128" y="61" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="50" font-weight="800" letter-spacing="-1.5">
+    <tspan fill="#FFFDF8">Mela</tspan><tspan fill="#F3701A">Mitra</tspan>
+  </text>
+  <!-- Tagline -->
+  <text x="131" y="84" font-family="'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif" font-size="14.5" font-weight="600" letter-spacing="0.6">
+    <tspan fill="#F5E5C9">Explore </tspan><tspan fill="#F3701A">•</tspan><tspan fill="#F5E5C9"> Support </tspan><tspan fill="#F3701A">•</tspan><tspan fill="#F5E5C9"> Celebrate</tspan>
+  </text>
+</svg>

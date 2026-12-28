@@ -20,11 +20,11 @@ public class SiteSettingService {
     private static List<SiteSetting> defaultDefinitions() {
         return List.of(
                 // Branding & Hero
-                new SiteSetting("site_brand_name", "VendorMart", "Branding & Hero",
+                new SiteSetting("site_brand_name", "MelaMitra", "Branding & Hero",
                         "Brand Name", "Displayed in the navbar logo, footer, and shop gate signboard.", "TEXT", 1),
-                new SiteSetting("site_tagline", "Make in India • Bharat Haat", "Branding & Hero",
+                new SiteSetting("site_tagline", "Explore • Support • Celebrate", "Branding & Hero",
                         "Brand Tagline", "Small subtitle directly under the brand name.", "TEXT", 2),
-                new SiteSetting("hero_eyebrow", "🇮🇳 MAKE IN INDIA • VOCAL FOR LOCAL", "Branding & Hero",
+                new SiteSetting("hero_eyebrow", "MAKE IN INDIA • VOCAL FOR LOCAL", "Branding & Hero",
                         "Hero Eyebrow Badge", "Pill text displayed above the hero headline.", "TEXT", 3),
                 new SiteSetting("hero_motto", "भारत के छोटे व्यवसायों और हस्तशिल्प का महा-उत्सव", "Branding & Hero",
                         "Hero Motto (Devanagari / Tagline)", "Cultural motto displayed right below the eyebrow.", "TEXT", 4),
@@ -42,7 +42,7 @@ public class SiteSettingService {
                         "Announcement Message", "Text displayed inside the top announcement bar.", "TEXT", 2),
                 new SiteSetting("announcement_link", "/events", "Announcement & Alerts",
                         "Announcement Link URL", "Relative path (e.g. /events) or external URL when clicked.", "URL", 3),
-                new SiteSetting("announcement_bg", "#7A1E2C", "Announcement & Alerts",
+                new SiteSetting("announcement_bg", "#8E141B", "Announcement & Alerts",
                         "Announcement Background Color", "Hex background color for the announcement bar.", "COLOR", 4),
 
                 // Layout & Animations
@@ -64,12 +64,12 @@ public class SiteSettingService {
                         "Show Bottom Call-to-Action Banner", "Display the final 'Ready to Host a Festival' CTA card.", "BOOLEAN", 8),
 
                 // Theme Colors
-                new SiteSetting("theme_primary_color", "#7A1E2C", "Theme Colors",
-                        "Primary Maroon Color", "Main brand buttons, headers, and heritage accents.", "COLOR", 1),
-                new SiteSetting("theme_accent_color", "#E07B20", "Theme Colors",
-                        "Saffron Accent Color", "Highlights, secondary CTAs, and festive borders.", "COLOR", 2),
-                new SiteSetting("theme_indigo_color", "#152238", "Theme Colors",
-                        "Heritage Indigo Color", "Hero backdrop, footer, and dark contrast bands.", "COLOR", 3),
+                new SiteSetting("theme_primary_color", "#8E141B", "Theme Colors",
+                        "Primary Crimson Color", "Main brand buttons, headers, and heritage accents.", "COLOR", 1),
+                new SiteSetting("theme_accent_color", "#F3701A", "Theme Colors",
+                        "Marigold Orange Accent", "Highlights, secondary CTAs, and festive borders.", "COLOR", 2),
+                new SiteSetting("theme_indigo_color", "#231924", "Theme Colors",
+                        "Warm Heritage Charcoal", "Hero backdrop, footer, and dark contrast bands.", "COLOR", 3),
                 new SiteSetting("theme_emerald_color", "#146B5C", "Theme Colors",
                         "Emerald Green Color", "Success states, verified badges, and Make in India pills.", "COLOR", 4),
 
@@ -114,7 +114,8 @@ public class SiteSettingService {
             map.put(def.getKey(), def.getValue());
         }
         for (SiteSetting s : settingRepository.findAll()) {
-            map.put(s.getKey(), s.getValue() == null ? "" : s.getValue());
+            String val = s.getValue() == null ? "" : s.getValue().replace("🇮🇳", "").trim();
+            map.put(s.getKey(), val);
         }
         return map;
     }

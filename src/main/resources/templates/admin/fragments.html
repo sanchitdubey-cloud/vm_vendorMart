@@ -4,7 +4,8 @@
 <head th:fragment="adminHead(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title} + ' | Admin Console — VendorMart'">Admin Console</title>
+    <title th:text="${title} + ' | Admin Console — MelaMitra'">Admin Console</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/images/melamitra-icon.svg}">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <link rel="stylesheet" th:href="@{/css/admin.css}">
     <style th:if="${themeCss != null}" th:text="${themeCss}"></style>
@@ -13,12 +14,9 @@
 <body>
 
 <aside th:fragment="sidebar(activeTab)" class="admin-sidebar">
-    <a th:href="@{/admin}" class="admin-brand">
-        <div class="brand-seal">VM</div>
-        <div>
-            <strong>Admin Console</strong>
-            <small>Bharat Haat Control</small>
-        </div>
+    <a th:href="@{/admin}" class="admin-brand" style="flex-direction:column; align-items:flex-start; gap:6px;">
+        <img th:src="@{/images/melamitra-logo-light.svg}" alt="MelaMitra" style="height:36px; width:auto;">
+        <small style="padding-left:2px;">Admin Control Console</small>
     </a>
 
     <nav class="admin-nav">
