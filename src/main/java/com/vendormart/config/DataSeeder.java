@@ -5,15 +5,19 @@ import com.vendormart.dto.StallRegistrationForm;
 import com.vendormart.model.*;
 import com.vendormart.repository.FestivalEventRepository;
 import com.vendormart.repository.UserRepository;
+import com.vendormart.service.AdminAccessService;
 import com.vendormart.service.EventService;
+import com.vendormart.service.SiteSettingService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.EnumSet;
 
 @Component
 public class DataSeeder implements CommandLineRunner {
@@ -24,20 +28,36 @@ public class DataSeeder implements CommandLineRunner {
     private final FestivalEventRepository eventRepository;
     private final EventService eventService;
     private final PasswordEncoder passwordEncoder;
+    private final AdminAccessService adminAccessService;
+    private final SiteSettingService siteSettingService;
+
+    @Value("${ADMIN_EMAIL:admin@vendormart.in}")
+    private String mainAdminEmail;
+
+    @Value("${ADMIN_PASSWORD:Admin@2026}")
+    private String mainAdminPassword;
 
     public DataSeeder(UserRepository userRepository,
                       FestivalEventRepository eventRepository,
                       EventService eventService,
-                      PasswordEncoder passwordEncoder) {
+                      PasswordEncoder passwordEncoder,
+                      AdminAccessService adminAccessService,
+                      SiteSettingService siteSettingService) {
         this.userRepository = userRepository;
         this.eventRepository = eventRepository;
         this.eventService = eventService;
         this.passwordEncoder = passwordEncoder;
+        this.adminAccessService = adminAccessService;
+        this.siteSettingService = siteSettingService;
     }
 
     @Override
     public void run(String... args) {
-        if (userRepository.count() > 0 || eventRepository.count() > 0) {
+        // Always ensure default UI settings & Main Admin exist idempotently (even on existing DBs)
+        siteSettingService.ensureDefaults();
+        ensureMainAdmin();
+
+        if (userRepository.countByRole(Role.ORGANIZER) > 0 || eventRepository.count() > 0) {
             return;
         }
 
@@ -219,6 +239,44 @@ public class DataSeeder implements CommandLineRunner {
         eventService.issueCustomerPass(e1, customer, passForm);
 
         log.info("Seeded 6 festivals, 3 demo users, 2 vendor stalls, and 1 QR visitor pass.");
+    }
+
+    private void ensureMainAdmin() {
+        if (userRepository.existsByMainAdminTrue()) {
+            return;
+        }
+        String cleanEmail = mainAdminEmail.trim().toLowerCase();
+        User existing = userRepository.findByEmailIgnoreCase(cleanEmail).orElse(null);
+        if (existing != null) {
+            existing.setRole(Role.ADMIN);
+            existing.setMainAdmin(true);
+            existing.setEnabled(true);
+            existing = userRepository.save(existing);
+            adminAccessService.replacePermissionsInternal(existing, EnumSet.allOf(AdminPermission.class), null);
+            log.info("Promoted existing account {} to Main Admin with full DB permissions.", cleanEmail);
+            return;
+        }
+
+        User mainAdmin = new User();
+        mainAdmin.setUniqueUserCode("VM-ADM-00001");
+        mainAdmin.setRole(Role.ADMIN);
+        mainAdmin.setMainAdmin(true);
+        mainAdmin.setFullName("Sanchit Dubey (Main Admin)");
+        mainAdmin.setEmail(cleanEmail);
+        mainAdmin.setPasswordHash(passwordEncoder.encode(mainAdminPassword));
+        mainAdmin.setPhone("9999900001");
+        mainAdmin.setAddressLine("VendorMart National Headquarters");
+        mainAdmin.setCity("New Delhi");
+        mainAdmin.setState("Delhi (NCT)");
+        mainAdmin.setPincode("110001");
+        mainAdmin.setOrganizationName("VendorMart Platform Administration");
+        mainAdmin.setOrganizationType("Central Platform Authority");
+        mainAdmin.setMakeInIndiaPledge(true);
+        mainAdmin.setEnabled(true);
+        mainAdmin = userRepository.save(mainAdmin);
+
+        adminAccessService.replacePermissionsInternal(mainAdmin, EnumSet.allOf(AdminPermission.class), null);
+        log.info("Seeded Main Admin account ({}) with all DB-backed permissions.", cleanEmail);
     }
 
     private FestivalEvent buildEvent(String code, String title, String tagline, String desc,

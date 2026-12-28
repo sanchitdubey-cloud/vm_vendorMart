@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Users & Roles')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('users')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>Manage Customers, Vendors &amp; Organizers</h1>
+                <p>Search, inspect, edit, suspend/reactivate, or remove user accounts across VendorMart.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="admin-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));">
+            <a th:href="@{/admin/users(role='CUSTOMER')}" class="admin-kpi" style="display:block;">
+                <div class="admin-kpi-label">Customers</div>
+                <div class="admin-kpi-value" th:text="${customerCount}">0</div>
+            </a>
+            <a th:href="@{/admin/users(role='VENDOR')}" class="admin-kpi" style="display:block;">
+                <div class="admin-kpi-label">Vendors</div>
+                <div class="admin-kpi-value" th:text="${vendorCount}">0</div>
+            </a>
+            <a th:href="@{/admin/users(role='ORGANIZER')}" class="admin-kpi" style="display:block;">
+                <div class="admin-kpi-label">Organizers</div>
+                <div class="admin-kpi-value" th:text="${organizerCount}">0</div>
+            </a>
+            <a th:href="@{/admin/users(role='ADMIN')}" class="admin-kpi" style="display:block;">
+                <div class="admin-kpi-label">Admins</div>
+                <div class="admin-kpi-value" th:text="${adminCount}">0</div>
+            </a>
+        </div>
+
+        <div class="admin-card">
+            <form th:action="@{/admin/users}" method="get" class="admin-filter-bar">
+                <input type="text" name="q" th:value="${q}" placeholder="Search name, email, code, city, business..." class="form-control" style="max-width:340px;">
+                <select name="role" class="form-control" style="width:auto;">
+                    <option value="">All Roles</option>
+                    <option value="CUSTOMER" th:selected="${selectedRole == 'CUSTOMER'}">Customer</option>
+                    <option value="VENDOR" th:selected="${selectedRole == 'VENDOR'}">Vendor</option>
+                    <option value="ORGANIZER" th:selected="${selectedRole == 'ORGANIZER'}">Organizer</option>
+                    <option value="ADMIN" th:selected="${selectedRole == 'ADMIN'}">Admin</option>
+                </select>
+                <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                <a th:href="@{/admin/users}" class="btn btn-outline btn-sm">Reset</a>
+            </form>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>User</th>
+                        <th>Role</th>
+                        <th>Brand / Organization</th>
+                        <th>City &amp; State</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${users}">
+                        <td><code style="font-size:0.75rem;" th:text="${u.uniqueUserCode}">VM</code></td>
+                        <td>
+                            <div style="font-weight:700; color:var(--indigo);" th:text="${u.fullName}">Name</div>
+                            <small style="color:var(--ink-muted);" th:text="${u.email} + ' • ' + ${u.phone}">email</small>
+                        </td>
+                        <td>
+                            <span class="admin-pill admin-pill-saffron" th:if="${u.mainAdmin}">👑 MAIN ADMIN</span>
+                            <span class="admin-pill admin-pill-maroon" th:if="${u.role.name() == 'ADMIN' && !u.mainAdmin}">ADMIN</span>
+                            <span class="admin-pill admin-pill-indigo" th:if="${u.role.name() == 'ORGANIZER'}">ORGANIZER</span>
+                            <span class="admin-pill admin-pill-green" th:if="${u.role.name() == 'VENDOR'}">VENDOR</span>
+                            <span class="admin-pill admin-pill-saffron" th:if="${u.role.name() == 'CUSTOMER'}">CUSTOMER</span>
+                        </td>
+                        <td style="font-size:0.84rem;"
+                            th:text="${u.businessName != null ? u.businessName : (u.organizationName != null ? u.organizationName : '—')}">—</td>
+                        <td style="font-size:0.84rem;" th:text="${u.city} + ', ' + ${u.state}">City</td>
+                        <td>
+                            <span class="admin-pill admin-pill-green" th:if="${u.enabled}">Active</span>
+                            <span class="admin-pill admin-pill-red" th:unless="${u.enabled}">Disabled</span>
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <a th:href="@{/admin/users/{id}/edit(id=${u.id})}" class="btn btn-primary btn-sm">Edit</a>
+                                <form th:unless="${u.mainAdmin || u.id == currentUser.id}"
+                                      th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post" style="margin:0;">
+                                    <button type="submit" class="btn btn-outline btn-sm"
+                                            th:text="${u.enabled ? 'Disable' : 'Enable'}">Toggle</button>
+                                </form>
+                                <form th:if="${u.role.name() != 'ADMIN'}"
+                                      th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post" style="margin:0;"
+                                      onsubmit="return confirm('Delete this user account?');">
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:#B42318; border-color:#B42318;">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

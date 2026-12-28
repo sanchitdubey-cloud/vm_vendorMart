@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Banners & Photos')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('banners')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>Banners &amp; Photo Studio</h1>
+                <p>Replace the homepage hero banner, upload reusable images to MySQL, and swap any festival listing's banner photo.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Dimension Guidance Callout -->
+        <div class="alert alert-info" style="margin-bottom:20px;">
+            <span>📐</span>
+            <div>
+                <strong>Recommended Banner Dimensions:</strong> <code>1600 × 900 px</code> (16:9 ratio), JPG/PNG/WebP, max <strong>5 MB</strong>.
+                Need to resize quickly? Free tools:
+                <a href="https://www.iloveimg.com/resize-image" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:700;">iLoveIMG</a> •
+                <a href="https://squoosh.app/" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:700;">Squoosh</a> •
+                <a href="https://imageresizer.com/" target="_blank" rel="noopener" style="text-decoration:underline; font-weight:700;">ImageResizer</a>
+            </div>
+        </div>
+
+        <!-- Homepage Hero Banner -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>Homepage Hero Banner</h3>
+                <span class="admin-pill admin-pill-saffron">Live Site Background</span>
+            </div>
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap:22px; align-items:center;">
+                <div>
+                    <img th:src="${heroBannerUrl}" alt="Current Hero Banner" class="banner-preview-img"
+                         style="border-radius:14px; border:1px solid var(--border-gold);">
+                    <p style="font-size:0.78rem; color:var(--ink-muted); margin:8px 0 0;">
+                        Current URL: <code th:text="${heroBannerUrl}">/images/hero-bazaar.jpg</code>
+                    </p>
+                </div>
+                <form th:action="@{/admin/banners/hero}" method="post" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:12px;">
+                    <div class="form-group">
+                        <label>Upload New Hero Photo (1600×900 px)</label>
+                        <input type="file" name="bannerFile" accept="image/jpeg,image/png,image/webp" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label>Or Paste Existing / External Banner URL</label>
+                        <input type="text" name="bannerUrl" class="form-control" th:value="${heroBannerUrl}" placeholder="/images/hero-bazaar.jpg">
+                    </div>
+                    <div>
+                        <button type="submit" class="btn btn-primary">Update Homepage Hero Banner</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Festival Event Banners -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>Festival Listing Banners</h3>
+                <span class="admin-pill admin-pill-indigo" th:text="${events.size()} + ' events'">0 events</span>
+            </div>
+            <div class="banner-preview-grid">
+                <div class="banner-preview-card" th:each="ev : ${events}">
+                    <img th:src="${ev.bannerImage}" th:alt="${ev.title}" class="banner-preview-img">
+                    <div class="banner-preview-body">
+                        <div>
+                            <code style="font-size:0.72rem;" th:text="${ev.eventCode}">BHF</code>
+                            <strong style="display:block; color:var(--indigo); font-size:0.95rem;" th:text="${ev.title}">Event</strong>
+                        </div>
+                        <form th:action="@{/admin/banners/events/{id}(id=${ev.id})}" method="post" enctype="multipart/form-data" style="display:flex; flex-direction:column; gap:8px; margin-top:auto;">
+                            <input type="file" name="bannerFile" accept="image/jpeg,image/png,image/webp" class="form-control" style="font-size:0.78rem; padding:6px;">
+                            <input type="text" name="bannerUrl" class="form-control" th:placeholder="${ev.bannerImage}" style="font-size:0.78rem; padding:7px 10px;">
+                            <button type="submit" class="btn btn-saffron btn-sm">Save Banner</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Upload Reusable Banner Asset Library -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>MySQL Banner Asset Library</h3>
+                <form th:action="@{/admin/banners/upload}" method="post" enctype="multipart/form-data" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                    <input type="file" name="bannerFile" accept="image/jpeg,image/png,image/webp" required class="form-control" style="width:auto; padding:6px;">
+                    <button type="submit" class="btn btn-emerald btn-sm">+ Upload to Library</button>
+                </form>
+            </div>
+            <div th:if="${#lists.isEmpty(bannerAssets)}" style="color:var(--ink-muted); font-size:0.9rem;">
+                No custom banner assets uploaded yet. Any image you upload here or for an event is safely stored in MySQL so it survives redeploys.
+            </div>
+            <div class="banner-preview-grid" th:unless="${#lists.isEmpty(bannerAssets)}">
+                <div class="banner-preview-card" th:each="asset : ${bannerAssets}">
+                    <img th:src="@{/banners/{id}(id=${asset.id})}" th:alt="${asset.originalFilename}" class="banner-preview-img">
+                    <div class="banner-preview-body">
+                        <strong style="font-size:0.85rem; color:var(--indigo);" th:text="${asset.originalFilename}">file.jpg</strong>
+                        <code style="font-size:0.78rem;" th:text="'/banners/' + ${asset.id}">/banners/1</code>
+                        <form th:action="@{/admin/banners/assets/{id}/delete(id=${asset.id})}" method="post" onsubmit="return confirm('Delete this uploaded image asset?');">
+                            <button type="submit" class="btn btn-outline btn-sm" style="width:100%; color:#B42318; border-color:#B42318;">Delete Asset</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

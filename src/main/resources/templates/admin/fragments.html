@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head th:fragment="adminHead(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title} + ' | Admin Console — VendorMart'">Admin Console</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style th:if="${themeCss != null}" th:text="${themeCss}"></style>
+</head>
+
+<body>
+
+<aside th:fragment="sidebar(activeTab)" class="admin-sidebar">
+    <a th:href="@{/admin}" class="admin-brand">
+        <div class="brand-seal">VM</div>
+        <div>
+            <strong>Admin Console</strong>
+            <small>Bharat Haat Control</small>
+        </div>
+    </a>
+
+    <nav class="admin-nav">
+        <div class="admin-nav-section">Overview</div>
+        <a th:if="${adminPermissions.contains('VIEW_OVERVIEW')}"
+           th:href="@{/admin}"
+           th:classappend="${activeTab == 'dashboard'} ? 'active'">
+            <span>📊</span> Dashboard
+        </a>
+
+        <div class="admin-nav-section"
+             th:if="${adminPermissions.contains('MANAGE_BANNERS') || adminPermissions.contains('MANAGE_EVENTS') || adminPermissions.contains('MANAGE_UI_SETTINGS')}">
+            Content &amp; UI
+        </div>
+        <a th:if="${adminPermissions.contains('MANAGE_BANNERS')}"
+           th:href="@{/admin/banners}"
+           th:classappend="${activeTab == 'banners'} ? 'active'">
+            <span>🖼️</span> Banners &amp; Photos
+        </a>
+        <a th:if="${adminPermissions.contains('MANAGE_EVENTS')}"
+           th:href="@{/admin/events}"
+           th:classappend="${activeTab == 'events'} ? 'active'">
+            <span>🎪</span> Event Listings
+        </a>
+        <a th:if="${adminPermissions.contains('MANAGE_UI_SETTINGS')}"
+           th:href="@{/admin/ui-settings}"
+           th:classappend="${activeTab == 'ui-settings'} ? 'active'">
+            <span>🎨</span> Website UI Controls
+        </a>
+
+        <div class="admin-nav-section"
+             th:if="${adminPermissions.contains('MANAGE_USERS') || adminPermissions.contains('MANAGE_STALLS_PASSES')}">
+            Community
+        </div>
+        <a th:if="${adminPermissions.contains('MANAGE_USERS')}"
+           th:href="@{/admin/users}"
+           th:classappend="${activeTab == 'users'} ? 'active'">
+            <span>👥</span> Users &amp; Roles
+        </a>
+        <a th:if="${adminPermissions.contains('MANAGE_STALLS_PASSES')}"
+           th:href="@{/admin/registrations}"
+           th:classappend="${activeTab == 'registrations'} ? 'active'">
+            <span>🎫</span> Stalls &amp; QR Passes
+        </a>
+
+        <div class="admin-nav-section"
+             th:if="${adminPermissions.contains('MANAGE_ADMINS') || adminPermissions.contains('VIEW_AUDIT_LOGS')}">
+            Governance
+        </div>
+        <a th:if="${adminPermissions.contains('MANAGE_ADMINS')}"
+           th:href="@{/admin/admins}"
+           th:classappend="${activeTab == 'admins'} ? 'active'">
+            <span>🛡️</span> Admin Access Levels
+        </a>
+        <a th:if="${adminPermissions.contains('VIEW_AUDIT_LOGS')}"
+           th:href="@{/admin/audit}"
+           th:classappend="${activeTab == 'audit'} ? 'active'">
+            <span>📜</span> Audit Trail
+        </a>
+
+        <div class="admin-nav-section">Site</div>
+        <a th:href="@{/}" target="_blank">
+            <span>🌐</span> View Live Website ↗
+        </a>
+    </nav>
+
+    <div class="admin-sidebar-footer">
+        <div class="admin-identity" th:if="${currentUser != null}">
+            <strong th:text="${currentUser.fullName}">Admin</strong>
+            <div style="color:rgba(251,246,236,0.72); font-size:0.75rem;" th:text="${currentUser.email}">admin@vendormart.in</div>
+            <span class="role-chip" th:if="${currentUser.mainAdmin}">👑 Main Admin</span>
+            <span class="role-chip" th:unless="${currentUser.mainAdmin}"
+                  th:text="${adminPermissions.size()} + ' DB Permissions'">Admin</span>
+        </div>
+        <form th:action="@{/logout}" method="post" style="margin:0;">
+            <button type="submit" class="btn btn-saffron btn-sm" style="width:100%;">Logout Safely</button>
+        </form>
+    </div>
+</aside>
+
+</body>
+</html>

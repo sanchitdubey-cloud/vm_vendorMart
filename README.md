@@ -40,7 +40,7 @@ A full-stack **Java + Spring Boot + MySQL** web platform where **event organizer
 
 ## Tech Stack
 
-- **Backend**: Java 21 (runs on JDK 21–25), Spring Boot 3.5.16 (Web MVC, Data JPA, Security, Validation, Thymeleaf)
+- **Backend**: Java 25 (latest LTS), Spring Boot 3.5.16 (Web MVC, Data JPA, Security, Validation, Thymeleaf)
 - **Database**: MySQL 8.x (`mysql-connector-j`)
 - **QR Engine**: ZXing (`com.google.zxing:core` & `javase`)
 - **Env Config**: `io.github.cdimascio:dotenv-java`

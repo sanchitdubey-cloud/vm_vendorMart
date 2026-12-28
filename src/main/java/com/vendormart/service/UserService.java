@@ -182,6 +182,7 @@ public class UserService {
 
     private String generateUserCode(Role role) {
         String prefix = switch (role) {
+            case ADMIN -> "ADM";
             case ORGANIZER -> "ORG";
             case VENDOR -> "VND";
             case CUSTOMER -> "CUS";

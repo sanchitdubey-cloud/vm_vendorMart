@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Stalls & QR Passes')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('registrations')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>Vendor Stalls &amp; Customer QR Passes</h1>
+                <p>Moderate stall bookings and visitor ID passes across every festival.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Vendor Stalls -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>Vendor Stall Registrations</h3>
+                <span class="admin-pill admin-pill-green" th:text="${stalls.size()} + ' bookings'">0 bookings</span>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Stall &amp; Vendor</th>
+                        <th>Festival</th>
+                        <th>Size / Slot</th>
+                        <th>Fee</th>
+                        <th>Status</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="reg : ${stalls}">
+                        <td><code th:text="${reg.registrationCode}">STL</code></td>
+                        <td>
+                            <strong style="color:var(--indigo);" th:text="${reg.stallName}">Stall</strong>
+                            <div style="font-size:0.78rem; color:var(--ink-muted);" th:text="${reg.vendor.fullName} + ' • ' + ${reg.stallCategory}">Vendor</div>
+                        </td>
+                        <td th:text="${reg.event.title}">Event</td>
+                        <td th:text="${reg.stallSize.displayName} + ' (' + ${reg.stallNumber} + ')'">Slot</td>
+                        <td th:text="'₹' + ${#numbers.formatDecimal(reg.feeAmount, 0, 'COMMA', 0, 'POINT')}">₹0</td>
+                        <td>
+                            <form th:action="@{/admin/stalls/{id}/status(id=${reg.id})}" method="post" style="margin:0;">
+                                <select name="status" class="form-control" style="padding:5px 8px; font-size:0.78rem; width:auto;" onchange="this.form.submit()">
+                                    <option value="CONFIRMED" th:selected="${reg.status == 'CONFIRMED'}">CONFIRMED</option>
+                                    <option value="PENDING" th:selected="${reg.status == 'PENDING'}">PENDING</option>
+                                    <option value="CANCELLED" th:selected="${reg.status == 'CANCELLED'}">CANCELLED</option>
+                                </select>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Customer Passes -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>Customer QR ID Card Passes</h3>
+                <span class="admin-pill admin-pill-saffron" th:text="${passes.size()} + ' passes'">0 passes</span>
+            </div>
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Unique Pass ID</th>
+                        <th>Holder</th>
+                        <th>Festival</th>
+                        <th>Type</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Card</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${passes}">
+                        <td><code th:text="${p.uniquePassId}">VM-PASS</code></td>
+                        <td>
+                            <strong style="color:var(--indigo);" th:text="${p.holderName}">Holder</strong>
+                            <div style="font-size:0.78rem; color:var(--ink-muted);" th:text="${p.holderEmail} + ' • ' + ${p.holderCity}">Meta</div>
+                        </td>
+                        <td th:text="${p.event.title}">Event</td>
+                        <td th:text="${p.passType.displayName}">VIP</td>
+                        <td th:text="'₹' + ${#numbers.formatDecimal(p.amountPaid, 0, 'COMMA', 0, 'POINT')}">₹0</td>
+                        <td>
+                            <form th:action="@{/admin/passes/{id}/status(id=${p.id})}" method="post" style="margin:0;">
+                                <select name="status" class="form-control" style="padding:5px 8px; font-size:0.78rem; width:auto;" onchange="this.form.submit()">
+                                    <option value="ACTIVE" th:selected="${p.status == 'ACTIVE'}">ACTIVE</option>
+                                    <option value="USED" th:selected="${p.status == 'USED'}">USED</option>
+                                    <option value="REVOKED" th:selected="${p.status == 'REVOKED'}">REVOKED</option>
+                                </select>
+                            </form>
+                        </td>
+                        <td>
+                            <a th:href="@{/passes/{id}(id=${p.uniquePassId})}" target="_blank" class="btn btn-outline btn-sm">View ID</a>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

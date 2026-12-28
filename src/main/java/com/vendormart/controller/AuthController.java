@@ -21,12 +21,15 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 public class AuthController {
 
     private final UserService userService;
+    private final com.vendormart.service.SiteSettingService siteSettingService;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String appBaseUrl;
 
-    public AuthController(UserService userService) {
+    public AuthController(UserService userService,
+                          com.vendormart.service.SiteSettingService siteSettingService) {
         this.userService = userService;
+        this.siteSettingService = siteSettingService;
     }
 
     @GetMapping("/login")
@@ -59,6 +62,23 @@ public class AuthController {
                                RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
             populateSignupLookups(model);
+            return "auth/signup";
+        }
+        if (signupRequest.getRole() == Role.ADMIN) {
+            populateSignupLookups(model);
+            model.addAttribute("errorMessage", "Admin accounts cannot be created via public signup.");
+            return "auth/signup";
+        }
+        String toggleKey = switch (signupRequest.getRole()) {
+            case ORGANIZER -> "allow_organizer_signup";
+            case VENDOR -> "allow_vendor_signup";
+            default -> "allow_customer_signup";
+        };
+        if (!siteSettingService.getBoolean(toggleKey, true)) {
+            populateSignupLookups(model);
+            model.addAttribute("errorMessage",
+                    "Public signup for " + signupRequest.getRole().getDisplayName()
+                            + " accounts is currently paused by the administrator.");
             return "auth/signup";
         }
         try {

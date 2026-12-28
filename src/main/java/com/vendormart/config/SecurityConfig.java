@@ -30,6 +30,7 @@ public class SecurityConfig {
                         "/verify/*", "/passes/*/qr", "/banners/*",
                         "/css/**", "/js/**", "/images/**", "/error"
                 ).permitAll()
+                .requestMatchers("/admin/**").hasRole("ADMIN")
                 .requestMatchers("/organizer/**").hasRole("ORGANIZER")
                 .requestMatchers("/vendor/**").hasRole("VENDOR")
                 .requestMatchers("/customer/**").hasRole("CUSTOMER")

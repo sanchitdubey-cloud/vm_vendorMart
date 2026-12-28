@@ -5,8 +5,9 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title} + ' | VendorMart — Bharat Haat &amp; Swadeshi Brand Festival'">VendorMart</title>
+    <title th:text="${title} + ' | ' + ${siteSettings != null ? siteSettings.get('site_brand_name') : 'VendorMart'} + ' — Bharat Haat &amp; Swadeshi Brand Festival'">VendorMart</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style th:if="${themeCss != null}" th:text="${themeCss}"></style>
 </head>
 
 <body>
@@ -15,6 +16,11 @@
 <div th:fragment="chrome">
     <div class="heritage-ribbon"></div>
     <div class="scroll-progress" id="scrollProgress"></div>
+    <div th:if="${siteSettings != null && siteSettings.get('announcement_enabled') == 'true'}"
+         th:style="'background:' + ${siteSettings.get('announcement_bg')} + '; color:#FFFDF8; text-align:center; padding:9px 16px; font-size:0.86rem; font-weight:600; margin-top:5px;'">
+        <a th:href="${siteSettings.get('announcement_link')}" style="color:#FFFDF8; text-decoration:underline; text-underline-offset:3px;"
+           th:text="${siteSettings.get('announcement_text')}">Announcement</a>
+    </div>
 </div>
 
 <!-- Shared Navigation Bar -->
@@ -23,8 +29,8 @@
         <a th:href="@{/}" class="brand">
             <div class="brand-seal">VM</div>
             <div class="brand-text">
-                <strong>VendorMart</strong>
-                <small>Make in India • Bharat Haat</small>
+                <strong th:text="${siteSettings != null ? siteSettings.get('site_brand_name') : 'VendorMart'}">VendorMart</strong>
+                <small th:text="${siteSettings != null ? siteSettings.get('site_tagline') : 'Make in India • Bharat Haat'}">Make in India • Bharat Haat</small>
             </div>
         </a>
 
@@ -33,6 +39,10 @@
             <a th:href="@{/events}">Brand Festivals</a>
             <a th:href="@{/#how-it-works}">How It Works</a>
             <a th:href="@{/#heritage}">Heritage</a>
+
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <a th:href="@{/admin}" style="color: var(--maroon); font-weight:700;">🛡️ Admin Console</a>
+            </th:block>
 
             <th:block sec:authorize="hasRole('ORGANIZER')">
                 <a th:href="@{/organizer/events/new}" style="color: var(--maroon);">+ Host Event</a>
@@ -99,7 +109,8 @@
                         <small style="color: var(--brass-light);">स्वदेशी उत्सव • Make in India</small>
                     </div>
                 </div>
-                <p style="font-size: 0.9rem; line-height: 1.65; max-width: 340px;">
+                <p style="font-size: 0.9rem; line-height: 1.65; max-width: 340px;"
+                   th:text="${siteSettings != null ? siteSettings.get('footer_about') : 'Connecting small business owners, master karigars, festival organizers, and conscious Indian shoppers across every state of Bharat.'}">
                     Connecting small business owners, master karigars, festival organizers, and conscious Indian shoppers across every state of Bharat.
                 </p>
                 <a th:href="@{/?replay=1}" class="btn btn-ghost-light btn-sm" style="margin-top: 8px;">
@@ -140,7 +151,8 @@
 
         <div class="footer-bottom">
             <span>© 2026 vm_vendorMart • Built with Java, Spring Boot &amp; MySQL.</span>
-            <span class="deva" style="color: var(--brass-light);">वसुधैव कुटुम्बकम् • आत्मनिर्भर भारत</span>
+            <span class="deva" style="color: var(--brass-light);"
+                  th:text="${siteSettings != null ? siteSettings.get('footer_motto') : 'वसुधैव कुटुम्बकम् • आत्मनिर्भर भारत'}">वसुधैव कुटुम्बकम् • आत्मनिर्भर भारत</span>
         </div>
     </div>
     <script th:src="@{/js/app.js}"></script>

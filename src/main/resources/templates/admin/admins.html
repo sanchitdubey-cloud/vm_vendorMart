@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Admin Access Levels')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('admins')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>Admin Access Levels &amp; DB Permissions</h1>
+                <p>Regulate exactly who can do what. Every permission is stored in MySQL (<code>admin_permission_grants</code>) and enforced live on every request.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <!-- Existing Admins & Permission Editor -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>Current Administrators</h3>
+                <span class="admin-pill admin-pill-saffron" th:text="${admins.size()} + ' admins'">1 admin</span>
+            </div>
+
+            <div th:each="adm : ${admins}"
+                 style="border:1px solid var(--border-gold); border-radius:16px; padding:18px; margin-bottom:16px; background:#FFFDF8;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                    <div>
+                        <strong style="font-size:1.05rem; color:var(--indigo);" th:text="${adm.fullName}">Admin</strong>
+                        <span class="admin-pill admin-pill-saffron" th:if="${adm.mainAdmin}" style="margin-left:8px;">👑 MAIN ADMIN (Immutable)</span>
+                        <span class="admin-pill admin-pill-indigo" th:unless="${adm.mainAdmin}" style="margin-left:8px;"
+                              th:text="${adminLevelMap.get(adm.id).displayName}">Level</span>
+                        <span class="admin-pill admin-pill-red" th:unless="${adm.enabled}" style="margin-left:6px;">Disabled</span>
+                        <div style="font-size:0.82rem; color:var(--ink-muted); margin-top:2px;">
+                            <span th:text="${adm.email}">email</span> • <code th:text="${adm.uniqueUserCode}">VM-ADM</code>
+                        </div>
+                    </div>
+
+                    <form th:if="${!adm.mainAdmin && adm.id != currentUser.id}"
+                          th:action="@{/admin/admins/{id}/delete(id=${adm.id})}" method="post"
+                          onsubmit="return confirm('Permanently delete this admin account and revoke all permissions?');">
+                        <button type="submit" class="btn btn-outline btn-sm" style="color:#B42318; border-color:#B42318;">Remove Admin</button>
+                    </form>
+                </div>
+
+                <!-- Main Admin Protected Display -->
+                <div th:if="${adm.mainAdmin}" style="background:rgba(242,169,59,0.12); border:1px solid rgba(242,169,59,0.35); border-radius:10px; padding:10px 14px; font-size:0.85rem; color:var(--ink);">
+                    ✅ <strong>Main Admin</strong> permanently holds all 8 permissions and cannot be disabled, demoted, or restricted. Main Admin can also grant <strong>Super Admin / Manage Admins</strong> to other trusted admins below.
+                </div>
+
+                <!-- Editable Non-Main Admin Permissions -->
+                <form th:unless="${adm.mainAdmin}"
+                      th:action="@{/admin/admins/{id}/permissions(id=${adm.id})}" method="post">
+                    <div style="display:flex; flex-wrap:wrap; gap:14px; align-items:center; margin-bottom:10px;">
+                        <div>
+                            <label style="font-size:0.78rem; font-weight:700; color:var(--ink-muted); display:block;">Access Level Preset</label>
+                            <select name="accessLevel" class="form-control level-selector"
+                                    th:attr="data-scope=${'adm-' + adm.id}"
+                                    style="width:auto; min-width:250px;">
+                                <option th:each="lvl : ${accessLevels}"
+                                        th:value="${lvl}"
+                                        th:text="${lvl.displayName}"
+                                        th:selected="${lvl == adminLevelMap.get(adm.id)}"></option>
+                            </select>
+                        </div>
+                        <label class="switch-label" style="margin-top:16px;">
+                            <input type="checkbox" name="enabled" value="true" th:checked="${adm.enabled}">
+                            <span>Account Enabled</span>
+                        </label>
+                    </div>
+
+                    <div class="perm-grid" th:id="${'adm-' + adm.id}">
+                        <label class="perm-check" th:each="perm : ${allPermissions}">
+                            <input type="checkbox"
+                                   name="permissions"
+                                   th:value="${perm.name()}"
+                                   th:checked="${adminPermMap.get(adm.id).contains(perm.name())}">
+                            <div>
+                                <strong th:text="${perm.displayName}">Permission</strong>
+                                <small th:text="${perm.description}">Description</small>
+                            </div>
+                        </label>
+                    </div>
+
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-top:10px;">
+                        <small style="color:var(--ink-muted);"
+                               th:text="${#lists.size(grantDetailsMap.get(adm.id))} + ' permission grant row(s) stored in MySQL'">0 rows</small>
+                        <button type="submit" class="btn btn-primary btn-sm">💾 Save DB Permissions</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Create New Admin Account -->
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h3>+ Create New Admin Account</h3>
+                <span class="admin-pill admin-pill-green">Supports Same-Level Delegation</span>
+            </div>
+            <form th:action="@{/admin/admins/create}" method="post">
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap:14px; margin-bottom:14px;">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="fullName" class="form-control" required placeholder="e.g. Priya Verma">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" class="form-control" required placeholder="priya.admin@vendormart.in">
+                    </div>
+                    <div class="form-group">
+                        <label>Phone</label>
+                        <input type="text" name="phone" class="form-control" placeholder="9876543210">
+                    </div>
+                    <div class="form-group">
+                        <label>Temporary Password (min 8 chars)</label>
+                        <input type="password" name="password" class="form-control" required minlength="8" placeholder="Strong password">
+                    </div>
+                    <div class="form-group" style="grid-column: 1 / -1;">
+                        <label>Access Level Preset</label>
+                        <select name="accessLevel" class="form-control level-selector" data-scope="new-admin-perms">
+                            <option th:each="lvl : ${accessLevels}" th:value="${lvl}" th:text="${lvl.displayName + ' — ' + lvl.description}"></option>
+                        </select>
+                    </div>
+                </div>
+
+                <label style="font-size:0.82rem; font-weight:700; color:var(--indigo);">Custom Permission Checkboxes (used when level is "Custom Permissions")</label>
+                <div class="perm-grid" id="new-admin-perms">
+                    <label class="perm-check" th:each="perm : ${allPermissions}">
+                        <input type="checkbox" name="permissions" th:value="${perm.name()}" checked>
+                        <div>
+                            <strong th:text="${perm.displayName}">Permission</strong>
+                            <small th:text="${perm.description}">Description</small>
+                        </div>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn-saffron" style="margin-top:10px;">Create Admin with DB Permissions</button>
+            </form>
+        </div>
+
+        <!-- Promote Existing User -->
+        <div class="admin-card" th:unless="${#lists.isEmpty(nonAdminUsers)}">
+            <div class="admin-card-header">
+                <h3>Promote Existing User to Admin</h3>
+            </div>
+            <form th:action="@{/admin/admins/promote}" method="post">
+                <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;">
+                    <div class="form-group" style="min-width:260px; flex:1;">
+                        <label>Select User</label>
+                        <select name="userId" class="form-control" required>
+                            <option th:each="u : ${nonAdminUsers}" th:value="${u.id}"
+                                    th:text="${u.fullName + ' (' + u.email + ') — ' + u.role.displayName}"></option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="min-width:240px;">
+                        <label>Access Level</label>
+                        <select name="accessLevel" class="form-control">
+                            <option th:each="lvl : ${accessLevels}" th:if="${lvl.name() != 'CUSTOM'}"
+                                    th:value="${lvl}" th:text="${lvl.displayName}"></option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-emerald" style="margin-bottom:2px;">Promote to Admin</button>
+                </div>
+            </form>
+        </div>
+    </main>
+</div>
+
+<script>
+const PRESETS = {
+    SUPER_ADMIN: ['VIEW_OVERVIEW','MANAGE_BANNERS','MANAGE_EVENTS','MANAGE_USERS','MANAGE_STALLS_PASSES','MANAGE_UI_SETTINGS','MANAGE_ADMINS','VIEW_AUDIT_LOGS'],
+    CONTENT_MANAGER: ['VIEW_OVERVIEW','MANAGE_BANNERS','MANAGE_EVENTS','MANAGE_UI_SETTINGS'],
+    USER_MODERATOR: ['VIEW_OVERVIEW','MANAGE_USERS','MANAGE_STALLS_PASSES'],
+    ANALYST: ['VIEW_OVERVIEW','VIEW_AUDIT_LOGS']
+};
+
+document.querySelectorAll('.level-selector').forEach(sel => {
+    sel.addEventListener('change', () => {
+        const scope = document.getElementById(sel.dataset.scope);
+        if (!scope) return;
+        const preset = PRESETS[sel.value];
+        if (!preset) return; // CUSTOM: leave checkboxes as user chooses
+        scope.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.checked = preset.includes(cb.value);
+        });
+    });
+
+    // If user toggles any individual checkbox, auto-switch dropdown to CUSTOM so server saves exact checkboxes!
+    const scope = document.getElementById(sel.dataset.scope);
+    if (scope) {
+        scope.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', () => {
+                sel.value = 'CUSTOM';
+            });
+        });
+    }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: adminHead('Event Listings')}"></head>
+<body class="admin-body">
+<div class="heritage-ribbon"></div>
+<div class="admin-shell">
+    <aside th:replace="~{admin/fragments :: sidebar('events')}"></aside>
+
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div>
+                <h1>Festival Event Listings</h1>
+                <p>Edit details, swap status, update capacity/pricing, or remove any brand festival listing.</p>
+            </div>
+        </div>
+
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+
+        <div class="admin-card">
+            <form th:action="@{/admin/events}" method="get" class="admin-filter-bar">
+                <input type="text" name="q" th:value="${q}" placeholder="Search by title, city, state or category..." class="form-control" style="max-width:340px;">
+                <button type="submit" class="btn btn-primary btn-sm">Search</button>
+                <a th:href="@{/admin/events}" class="btn btn-outline btn-sm">Clear</a>
+            </form>
+
+            <div class="admin-table-wrap">
+                <table class="admin-table">
+                    <thead>
+                    <tr>
+                        <th>Banner</th>
+                        <th>Festival</th>
+                        <th>Location &amp; Dates</th>
+                        <th>Stalls / Passes</th>
+                        <th>Pricing</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ev : ${events}">
+                        <td>
+                            <img th:src="${ev.bannerImage}" th:alt="${ev.title}"
+                                 style="width:88px; height:50px; object-fit:cover; border-radius:8px; border:1px solid var(--border-gold);">
+                        </td>
+                        <td>
+                            <code style="font-size:0.72rem;" th:text="${ev.eventCode}">BHF</code>
+                            <div style="font-weight:700; color:var(--indigo);" th:text="${ev.title}">Title</div>
+                            <small style="color:var(--ink-muted);" th:text="${ev.category} + ' • Host: ' + ${ev.organizer.fullName}">Meta</small>
+                        </td>
+                        <td style="font-size:0.84rem;">
+                            <div th:text="${ev.city} + ', ' + ${ev.state}">City</div>
+                            <small style="color:var(--ink-muted);" th:text="${#temporals.format(ev.startDate, 'dd MMM')} + ' – ' + ${#temporals.format(ev.endDate, 'dd MMM yyyy')}">Dates</small>
+                        </td>
+                        <td style="font-size:0.84rem;">
+                            <div th:text="'Stalls: ' + ${ev.bookedStallsCount} + '/' + ${ev.totalStalls}">0/0</div>
+                            <div th:text="'Passes: ' + ${ev.soldPassesCount} + '/' + ${ev.totalPasses}">0/0</div>
+                        </td>
+                        <td style="font-size:0.84rem;">
+                            <div th:text="'Stall ₹' + ${#numbers.formatDecimal(ev.stallFee, 0, 'COMMA', 0, 'POINT')}">₹0</div>
+                            <div th:text="'Pass ₹' + ${#numbers.formatDecimal(ev.passPrice, 0, 'COMMA', 0, 'POINT')}">₹0</div>
+                        </td>
+                        <td>
+                            <form th:action="@{/admin/events/{id}/status(id=${ev.id})}" method="post" style="margin:0;">
+                                <select name="status" class="form-control" style="padding:5px 8px; font-size:0.78rem; width:auto;" onchange="this.form.submit()">
+                                    <option th:each="st : ${statuses}" th:value="${st}" th:text="${st}" th:selected="${st == ev.status}"></option>
+                                </select>
+                            </form>
+                        </td>
+                        <td>
+                            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <a th:href="@{/admin/events/{id}/edit(id=${ev.id})}" class="btn btn-primary btn-sm">Edit</a>
+                                <a th:href="@{/events/{id}(id=${ev.id})}" target="_blank" class="btn btn-outline btn-sm">View</a>
+                                <form th:action="@{/admin/events/{id}/delete(id=${ev.id})}" method="post" style="margin:0;"
+                                      onsubmit="return confirm('Permanently delete this festival listing and all its bookings?');">
+                                    <button type="submit" class="btn btn-outline btn-sm" style="color:#B42318; border-color:#B42318;">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

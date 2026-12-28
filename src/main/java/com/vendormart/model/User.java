@@ -101,6 +101,9 @@ public class User {
     @Column(name = "make_in_india_pledge", nullable = false)
     private boolean makeInIndiaPledge = true;
 
+    @Column(name = "is_main_admin", nullable = false)
+    private boolean mainAdmin = false;
+
     @Column(nullable = false)
     private boolean enabled = true;
 
@@ -208,6 +211,9 @@ public class User {
 
     public boolean isMakeInIndiaPledge() { return makeInIndiaPledge; }
     public void setMakeInIndiaPledge(boolean makeInIndiaPledge) { this.makeInIndiaPledge = makeInIndiaPledge; }
+
+    public boolean isMainAdmin() { return mainAdmin; }
+    public void setMainAdmin(boolean mainAdmin) { this.mainAdmin = mainAdmin; }
 
     public boolean isEnabled() { return enabled; }
     public void setEnabled(boolean enabled) { this.enabled = enabled; }
