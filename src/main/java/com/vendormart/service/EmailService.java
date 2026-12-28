@@ -1,5 +1,6 @@
 package com.vendormart.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -8,36 +9,74 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.time.Duration;
+import java.util.List;
+import java.util.Map;
+
 /**
- * Optional SMTP email notification service.
- * Activates automatically when SMTP_HOST is configured in .env / Railway variables;
- * safely logs as a no-op when unconfigured so the app runs 100% free without SMTP credentials.
+ * Dual-transport email notification service:
+ * 1) Brevo HTTPS API (port 443) when BREVO_API_KEY is set — recommended for Railway/cloud hosts
+ *    that block outbound SMTP ports (25/465/587).
+ * 2) Standard SMTP (port 587) when SMTP_HOST is set — ideal for local development.
+ * 3) Graceful no-op when neither is configured.
  */
 @Service
 public class EmailService {
 
     private static final Logger log = LoggerFactory.getLogger(EmailService.class);
+    private static final String BREVO_API_URL = "https://api.brevo.com/v3/smtp/email";
+    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
 
     private final JavaMailSender mailSender;
     private final String smtpHost;
+    private final String brevoApiKey;
     private final String fromAddress;
+    private final HttpClient httpClient;
 
     public EmailService(@Autowired(required = false) JavaMailSender mailSender,
                         @Value("${spring.mail.host:}") String smtpHost,
                         @Value("${app.mail.from:no-reply@melamitra.in}") String fromAddress) {
+        this(mailSender, smtpHost, fromAddress, "");
+    }
+
+    @Autowired
+    public EmailService(@Autowired(required = false) JavaMailSender mailSender,
+                        @Value("${spring.mail.host:}") String smtpHost,
+                        @Value("${app.mail.from:no-reply@melamitra.in}") String fromAddress,
+                        @Value("${app.mail.brevo-api-key:}") String brevoApiKey) {
         this.mailSender = mailSender;
         this.smtpHost = smtpHost == null ? "" : smtpHost.trim();
-        this.fromAddress = fromAddress;
+        this.fromAddress = fromAddress == null || fromAddress.isBlank() ? "no-reply@melamitra.in" : fromAddress.trim();
+        this.brevoApiKey = brevoApiKey == null ? "" : brevoApiKey.trim();
+        this.httpClient = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(10))
+                .build();
+    }
+
+    public boolean isBrevoApiConfigured() {
+        return !brevoApiKey.isEmpty();
+    }
+
+    public boolean isSmtpConfigured() {
+        return mailSender != null && !smtpHost.isEmpty();
     }
 
     public boolean isConfigured() {
-        return mailSender != null && !smtpHost.isEmpty();
+        return isBrevoApiConfigured() || isSmtpConfigured();
     }
 
     public boolean sendPlainEmail(String to, String subject, String body) {
         if (!isConfigured()) {
-            log.info("[EmailService NO-OP] SMTP not configured. Would send '{}' to {}", subject, to);
+            log.info("[EmailService NO-OP] Neither BREVO_API_KEY nor SMTP_HOST configured. Would send '{}' to {}", subject, to);
             return false;
+        }
+        // Prefer Brevo HTTPS API (port 443) — works on Railway where outbound SMTP ports are blocked
+        if (isBrevoApiConfigured()) {
+            return sendViaBrevoApi(to, subject, body);
         }
         try {
             SimpleMailMessage msg = new SimpleMailMessage();
@@ -46,10 +85,43 @@ public class EmailService {
             msg.setSubject(subject);
             msg.setText(body);
             mailSender.send(msg);
-            log.info("Email sent: '{}' -> {}", subject, to);
+            log.info("Email sent via SMTP: '{}' -> {}", subject, to);
             return true;
         } catch (Exception ex) {
-            log.warn("Failed to send email '{}' to {}: {}", subject, to, ex.getMessage());
+            log.warn("Failed to send email via SMTP '{}' to {}: {}", subject, to, ex.getMessage());
+            return false;
+        }
+    }
+
+    private boolean sendViaBrevoApi(String to, String subject, String body) {
+        try {
+            Map<String, Object> payload = Map.of(
+                    "sender", Map.of("name", "MelaMitra", "email", fromAddress),
+                    "to", List.of(Map.of("email", to)),
+                    "subject", subject,
+                    "textContent", body
+            );
+            String json = OBJECT_MAPPER.writeValueAsString(payload);
+
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(BREVO_API_URL))
+                    .timeout(Duration.ofSeconds(15))
+                    .header("accept", "application/json")
+                    .header("content-type", "application/json")
+                    .header("api-key", brevoApiKey)
+                    .POST(HttpRequest.BodyPublishers.ofString(json))
+                    .build();
+
+            HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() >= 200 && response.statusCode() < 300) {
+                log.info("Email sent via Brevo HTTPS API: '{}' -> {} (status={})", subject, to, response.statusCode());
+                return true;
+            }
+            log.warn("Brevo HTTPS API error sending '{}' to {}: status={} body={}",
+                    subject, to, response.statusCode(), response.body());
+            return false;
+        } catch (Exception ex) {
+            log.warn("Failed to send email via Brevo HTTPS API '{}' to {}: {}", subject, to, ex.getMessage());
             return false;
         }
     }

@@ -35,8 +35,9 @@ A full-stack **Java 25 + Spring Boot 3.5 + MySQL** web platform where **event or
   - `GET /api/v1/events` (search, filter, sort, paginate)
   - `GET /api/v1/events/{id}`
   - `GET /api/v1/passes/{uniquePassId}/verify`
-- **Graceful SMTP Email Service (Brevo / Gmail Ready)**:
-  - Sends **welcome**, **password-reset OTP + link**, **event-published**, **vendor stall confirmation**, **customer QR pass confirmation**, and **organizer booking alerts** automatically when `SMTP_HOST`, `SMTP_USERNAME`, and `SMTP_PASSWORD` are configured; safely logs as a no-op when unset.
+- **Graceful Email Service (Brevo HTTPS API + SMTP)**:
+  - Prefers **Brevo HTTPS API (`BREVO_API_KEY`, port 443)** for Railway/cloud hosts where outbound SMTP ports are blocked; falls back to **SMTP (`SMTP_HOST`)** for local dev; logs safely as a no-op when unset.
+  - Sends **welcome**, **password-reset OTP + link**, **event-published**, **vendor stall confirmation**, **customer QR pass confirmation**, and **organizer booking alerts**.
 - **Footer Social Links (Admin-Editable)**:
   - Clickable **Facebook, Instagram, WhatsApp, and X** icon buttons in the footer, editable live under **Admin Console → Website UI Controls → Footer & Contact**.
 - **Customer Portal & Official QR ID Card Pass**:
