@@ -16,7 +16,9 @@ WORKDIR /app
 
 RUN apk add --no-cache curl \
     && addgroup -S melamitra \
-    && adduser -S melamitra -G melamitra
+    && adduser -S melamitra -G melamitra \
+    && mkdir -p /app/logs \
+    && chown melamitra:melamitra /app/logs
 
 COPY --from=builder --chown=melamitra:melamitra /app/target/vm-vendormart.jar app.jar
 
