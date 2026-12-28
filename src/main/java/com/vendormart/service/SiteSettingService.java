@@ -24,7 +24,7 @@ public class SiteSettingService {
                         "Brand Name", "Displayed in the navbar logo, footer, and shop gate signboard.", "TEXT", 1),
                 new SiteSetting("site_tagline", "Explore • Support • Celebrate", "Branding & Hero",
                         "Brand Tagline", "Small subtitle directly under the brand name.", "TEXT", 2),
-                new SiteSetting("hero_eyebrow", "🇮🇳 MAKE IN INDIA • VOCAL FOR LOCAL", "Branding & Hero",
+                new SiteSetting("hero_eyebrow", "MAKE IN INDIA • VOCAL FOR LOCAL", "Branding & Hero",
                         "Hero Eyebrow Badge", "Pill text displayed above the hero headline.", "TEXT", 3),
                 new SiteSetting("hero_motto", "भारत के छोटे व्यवसायों और हस्तशिल्प का महा-उत्सव", "Branding & Hero",
                         "Hero Motto (Devanagari / Tagline)", "Cultural motto displayed right below the eyebrow.", "TEXT", 4),
@@ -114,7 +114,8 @@ public class SiteSettingService {
             map.put(def.getKey(), def.getValue());
         }
         for (SiteSetting s : settingRepository.findAll()) {
-            map.put(s.getKey(), s.getValue() == null ? "" : s.getValue());
+            String val = s.getValue() == null ? "" : s.getValue().replace("🇮🇳", "").trim();
+            map.put(s.getKey(), val);
         }
         return map;
     }
