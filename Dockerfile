@@ -1,5 +1,5 @@
-# Multi-stage Dockerfile for vm_vendorMart (Spring Boot 3.5 + Java 21)
-FROM maven:3.9-eclipse-temurin-21 AS builder
+# Multi-stage Dockerfile for vm_vendorMart (Spring Boot 3.5 + Java 25)
+FROM maven:3.9-eclipse-temurin-25 AS builder
 WORKDIR /app
 
 # Cache Maven dependencies first
@@ -11,7 +11,7 @@ COPY src ./src
 RUN mvn -B clean package -DskipTests
 
 # Lightweight runtime image
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 WORKDIR /app
 
 # Install curl for optional healthchecks
