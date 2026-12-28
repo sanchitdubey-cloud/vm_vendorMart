@@ -109,20 +109,47 @@ public class AuthController {
     @PostMapping("/forgot-password")
     public String handleForgotPassword(@RequestParam("email") String email, Model model) {
         try {
-            String token = userService.createPasswordResetToken(email);
-            String resetPath = "/reset-password?token=" + token;
+            UserService.ResetChallenge challenge = userService.createPasswordResetChallenge(email);
+            String resetPath = "/reset-password?token=" + challenge.rawToken();
             String fullUrl = appBaseUrl + resetPath;
-            boolean emailed = emailService.sendPasswordResetEmail(email.trim(), fullUrl);
-            model.addAttribute("resetLink", resetPath);
-            model.addAttribute("fullResetUrl", fullUrl);
-            model.addAttribute("successMessage", emailed
-                    ? "A password reset link has been emailed to you (valid for 30 minutes)."
-                    : "A secure password reset link has been generated (valid for 30 minutes).");
+            boolean emailed = emailService.sendPasswordResetEmail(email.trim(), fullUrl, challenge.rawOtp());
+            if (emailed) {
+                model.addAttribute("emailSent", true);
+                model.addAttribute("successMessage",
+                        "A 6-digit OTP and password reset link have been sent to " + email.trim()
+                                + " (valid for 30 minutes). You can use either option below.");
+            } else {
+                model.addAttribute("resetLink", resetPath);
+                model.addAttribute("fullResetUrl", fullUrl);
+                model.addAttribute("demoOtp", challenge.rawOtp());
+                model.addAttribute("successMessage",
+                        "A secure reset link and 6-digit OTP have been generated (valid for 30 minutes).");
+            }
         } catch (IllegalArgumentException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
         }
         model.addAttribute("submittedEmail", email);
         return "auth/forgot-password";
+    }
+
+    @PostMapping("/reset-password-otp")
+    public String handleResetPasswordWithOtp(@RequestParam("email") String email,
+                                             @RequestParam("otp") String otp,
+                                             @RequestParam("newPassword") String newPassword,
+                                             @RequestParam("confirmPassword") String confirmPassword,
+                                             Model model,
+                                             RedirectAttributes redirectAttributes) {
+        try {
+            userService.resetPasswordWithOtp(email, otp, newPassword, confirmPassword);
+            redirectAttributes.addFlashAttribute("successMessage",
+                    "Your password has been updated successfully via OTP! You can now sign in.");
+            return "redirect:/login";
+        } catch (IllegalArgumentException ex) {
+            model.addAttribute("emailSent", true);
+            model.addAttribute("submittedEmail", email);
+            model.addAttribute("errorMessage", ex.getMessage());
+            return "auth/forgot-password";
+        }
     }
 
     @GetMapping("/reset-password")

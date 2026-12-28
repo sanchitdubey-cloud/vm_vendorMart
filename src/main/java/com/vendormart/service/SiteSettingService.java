@@ -92,7 +92,15 @@ public class SiteSettingService {
                 new SiteSetting("support_email", "support@vendormart.in", "Footer & Contact",
                         "Support Email", "Displayed in contact & admin communications.", "TEXT", 3),
                 new SiteSetting("support_phone", "+91 1800-000-2026", "Footer & Contact",
-                        "Support Phone / Helpline", "Helpline shown in contact details.", "TEXT", 4)
+                        "Support Phone / Helpline", "Helpline shown in contact details.", "TEXT", 4),
+                new SiteSetting("social_facebook_url", "https://facebook.com", "Footer & Contact",
+                        "Facebook URL", "Clickable Facebook icon link in the site footer.", "URL", 5),
+                new SiteSetting("social_instagram_url", "https://instagram.com", "Footer & Contact",
+                        "Instagram URL", "Clickable Instagram icon link in the site footer.", "URL", 6),
+                new SiteSetting("social_whatsapp_url", "https://wa.me/9118000002026", "Footer & Contact",
+                        "WhatsApp URL", "Clickable WhatsApp link (e.g. https://wa.me/91XXXXXXXXXX).", "URL", 7),
+                new SiteSetting("social_x_url", "https://x.com", "Footer & Contact",
+                        "X (Twitter) URL", "Clickable X icon link in the site footer.", "URL", 8)
         );
     }
 

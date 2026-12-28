@@ -1864,6 +1864,32 @@ table.heritage-table tr:hover td { background: #FDF9F0; }
   font-size: 0.82rem;
 }
 
+.footer-socials {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.footer-socials a {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 253, 248, 0.08);
+  border: 1px solid rgba(232, 202, 122, 0.35);
+  color: var(--brass-light);
+  transition: transform 0.2s var(--ease-fluid), background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.footer-socials a:hover {
+  background: var(--saffron);
+  border-color: var(--saffron);
+  color: #FFFDF8;
+  transform: translateY(-2px);
+}
+
 /* ==========================================================================
    RESPONSIVE
    ========================================================================== */

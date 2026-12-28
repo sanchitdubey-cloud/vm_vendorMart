@@ -9,5 +9,6 @@ import java.util.Optional;
 
 public interface PasswordResetTokenRepository extends JpaRepository<PasswordResetToken, Long> {
     Optional<PasswordResetToken> findByTokenHash(String tokenHash);
+    Optional<PasswordResetToken> findFirstByUserAndOtpHashAndUsedFalse(User user, String otpHash);
     List<PasswordResetToken> findByUserAndUsedFalse(User user);
 }

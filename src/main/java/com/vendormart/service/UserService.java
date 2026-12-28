@@ -98,12 +98,19 @@ public class UserService {
         return userRepository.findByEmailIgnoreCase(email);
     }
 
+    public record ResetChallenge(String rawToken, String rawOtp) {}
+
     @Transactional
     public String createPasswordResetToken(String email) {
+        return createPasswordResetChallenge(email).rawToken();
+    }
+
+    @Transactional
+    public ResetChallenge createPasswordResetChallenge(String email) {
         User user = userRepository.findByEmailIgnoreCase(email.trim())
                 .orElseThrow(() -> new IllegalArgumentException("No account found with that email address."));
 
-        // Invalidate previous unused tokens
+        // Invalidate previous unused tokens/OTPs
         List<PasswordResetToken> existing = tokenRepository.findByUserAndUsedFalse(user);
         for (PasswordResetToken t : existing) {
             t.setUsed(true);
@@ -111,13 +118,44 @@ public class UserService {
         tokenRepository.saveAll(existing);
 
         String rawToken = UUID.randomUUID().toString().replace("-", "");
+        String rawOtp = String.format("%06d", RANDOM.nextInt(1_000_000));
         String tokenHash = TokenHashUtil.sha256Hex(rawToken);
+        String otpHash = TokenHashUtil.sha256Hex(rawOtp);
         PasswordResetToken resetToken = new PasswordResetToken(
-                tokenHash, user, LocalDateTime.now().plusMinutes(30));
+                tokenHash, otpHash, user, LocalDateTime.now().plusMinutes(30));
         tokenRepository.save(resetToken);
 
-        log.info("Password reset token generated for {} (expires in 30 mins)", user.getEmail());
-        return rawToken;
+        log.info("Password reset token + OTP generated for {} (expires in 30 mins)", user.getEmail());
+        return new ResetChallenge(rawToken, rawOtp);
+    }
+
+    @Transactional
+    public void resetPasswordWithOtp(String email, String otp, String newPassword, String confirmPassword) {
+        if (email == null || email.trim().isEmpty()) {
+            throw new IllegalArgumentException("Email address is required.");
+        }
+        if (otp == null || !otp.trim().matches("^\\d{6}$")) {
+            throw new IllegalArgumentException("Please enter a valid 6-digit OTP.");
+        }
+        if (newPassword == null || newPassword.length() < 8) {
+            throw new IllegalArgumentException("New password must be at least 8 characters long.");
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            throw new IllegalArgumentException("Passwords do not match.");
+        }
+        User user = userRepository.findByEmailIgnoreCase(email.trim())
+                .orElseThrow(() -> new IllegalArgumentException("Invalid email or OTP."));
+        String otpHash = TokenHashUtil.sha256Hex(otp.trim());
+        PasswordResetToken resetToken = tokenRepository.findFirstByUserAndOtpHashAndUsedFalse(user, otpHash)
+                .orElseThrow(() -> new IllegalArgumentException("Invalid or already used OTP."));
+        if (resetToken.isExpired()) {
+            throw new IllegalArgumentException("This OTP has expired. Please request a new one.");
+        }
+        user.setPasswordHash(passwordEncoder.encode(newPassword));
+        userRepository.save(user);
+
+        resetToken.setUsed(true);
+        tokenRepository.save(resetToken);
     }
 
     public PasswordResetToken validateResetToken(String rawToken) {

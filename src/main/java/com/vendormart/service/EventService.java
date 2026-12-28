@@ -31,16 +31,19 @@ public class EventService {
     private final FestivalEventRepository eventRepository;
     private final VendorRegistrationRepository vendorRegistrationRepository;
     private final CustomerPassRepository customerPassRepository;
+    private final EmailService emailService;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String appBaseUrl;
 
     public EventService(FestivalEventRepository eventRepository,
                         VendorRegistrationRepository vendorRegistrationRepository,
-                        CustomerPassRepository customerPassRepository) {
+                        CustomerPassRepository customerPassRepository,
+                        EmailService emailService) {
         this.eventRepository = eventRepository;
         this.vendorRegistrationRepository = vendorRegistrationRepository;
         this.customerPassRepository = customerPassRepository;
+        this.emailService = emailService;
     }
 
     public List<FestivalEvent> getAllEvents() {
@@ -103,7 +106,14 @@ public class EventService {
         event.setAvailableStalls(form.getTotalStalls());
         event.setAvailablePasses(form.getTotalPasses());
         event.setOrganizer(organizer);
-        return eventRepository.save(event);
+        FestivalEvent saved = eventRepository.save(event);
+        emailService.sendEventCreatedEmail(
+                organizer.getEmail(), organizer.getFullName(),
+                saved.getEventCode(), saved.getTitle(),
+                saved.getCity() + ", " + saved.getState(),
+                saved.getStartDate() + " to " + saved.getEndDate()
+        );
+        return saved;
     }
 
     @Transactional
@@ -166,7 +176,21 @@ public class EventService {
         event.setAvailableStalls(event.getAvailableStalls() - 1);
         eventRepository.save(event);
 
-        return vendorRegistrationRepository.save(reg);
+        VendorRegistration savedReg = vendorRegistrationRepository.save(reg);
+        emailService.sendVendorStallConfirmationEmail(
+                vendor.getEmail(), vendor.getFullName(),
+                event.getTitle(), savedReg.getStallName(),
+                savedReg.getStallNumber(), savedReg.getRegistrationCode(),
+                savedReg.getStallSize().getLabel(), savedReg.getFeeAmount().toPlainString()
+        );
+        if (event.getOrganizer() != null) {
+            emailService.sendOrganizerStallAlertEmail(
+                    event.getOrganizer().getEmail(), event.getOrganizer().getFullName(),
+                    event.getTitle(), vendor.getFullName(),
+                    savedReg.getStallName(), savedReg.getStallNumber(), savedReg.getRegistrationCode()
+            );
+        }
+        return savedReg;
     }
 
     @Transactional
@@ -202,7 +226,24 @@ public class EventService {
         event.setAvailablePasses(event.getAvailablePasses() - 1);
         eventRepository.save(event);
 
-        return customerPassRepository.save(pass);
+        CustomerPass savedPass = customerPassRepository.save(pass);
+        String passUrl = appBaseUrl + "/passes/" + savedPass.getUniquePassId();
+        emailService.sendCustomerPassConfirmationEmail(
+                savedPass.getHolderEmail(), savedPass.getHolderName(),
+                event.getTitle(), savedPass.getUniquePassId(),
+                savedPass.getPassType().getLabel(), savedPass.getEntryGate(),
+                event.getStartDate() + " to " + event.getEndDate(),
+                event.getVenueName() + ", " + event.getCity(),
+                savedPass.getAmountPaid().toPlainString(), passUrl
+        );
+        if (event.getOrganizer() != null) {
+            emailService.sendOrganizerPassAlertEmail(
+                    event.getOrganizer().getEmail(), event.getOrganizer().getFullName(),
+                    event.getTitle(), savedPass.getHolderName(),
+                    savedPass.getUniquePassId(), savedPass.getPassType().getLabel()
+            );
+        }
+        return savedPass;
     }
 
     public Optional<CustomerPass> findPassByUniqueId(String uniquePassId) {

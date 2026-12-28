@@ -46,7 +46,7 @@
                             <div style="font-size:0.78rem; color:var(--ink-muted);" th:text="${reg.vendor.fullName} + ' • ' + ${reg.stallCategory}">Vendor</div>
                         </td>
                         <td th:text="${reg.event.title}">Event</td>
-                        <td th:text="${reg.stallSize.displayName} + ' (' + ${reg.stallNumber} + ')'">Slot</td>
+                        <td th:text="${reg.stallSize.label} + ' (' + ${reg.stallNumber} + ')'">Slot</td>
                         <td th:text="'₹' + ${#numbers.formatDecimal(reg.feeAmount, 0, 'COMMA', 0, 'POINT')}">₹0</td>
                         <td>
                             <form th:action="@{/admin/stalls/{id}/status(id=${reg.id})}" method="post" style="margin:0;">
@@ -90,7 +90,7 @@
                             <div style="font-size:0.78rem; color:var(--ink-muted);" th:text="${p.holderEmail} + ' • ' + ${p.holderCity}">Meta</div>
                         </td>
                         <td th:text="${p.event.title}">Event</td>
-                        <td th:text="${p.passType.displayName}">VIP</td>
+                        <td th:text="${p.passType.label}">VIP</td>
                         <td th:text="'₹' + ${#numbers.formatDecimal(p.amountPaid, 0, 'COMMA', 0, 'POINT')}">₹0</td>
                         <td>
                             <form th:action="@{/admin/passes/{id}/status(id=${p.id})}" method="post" style="margin:0;">
