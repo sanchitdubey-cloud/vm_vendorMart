@@ -54,13 +54,19 @@ public class HomeController {
     public String events(@RequestParam(required = false) String q,
                          @RequestParam(required = false) String category,
                          @RequestParam(required = false) String state,
+                         @RequestParam(defaultValue = "0") int page,
+                         @RequestParam(defaultValue = "9") int size,
+                         @RequestParam(defaultValue = "date_asc") String sort,
                          Model model) {
-        model.addAttribute("events", eventService.searchEvents(q, category, state));
+        var eventPage = eventService.searchEventsPaged(q, category, state, page, size, sort);
+        model.addAttribute("events", eventPage.getContent());
+        model.addAttribute("eventPage", eventPage);
         model.addAttribute("categories", eventService.getDistinctCategories());
         model.addAttribute("states", eventService.getDistinctStates());
         model.addAttribute("q", q == null ? "" : q);
         model.addAttribute("selectedCategory", category == null ? "" : category);
         model.addAttribute("selectedState", state == null ? "" : state);
+        model.addAttribute("selectedSort", sort);
         return "events";
     }
 

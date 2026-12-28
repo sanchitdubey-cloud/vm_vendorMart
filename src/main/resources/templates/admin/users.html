@@ -12,6 +12,7 @@
                 <h1>Manage Customers, Vendors &amp; Organizers</h1>
                 <p>Search, inspect, edit, suspend/reactivate, or remove user accounts across MelaMitra.</p>
             </div>
+            <a th:href="@{/admin/export/users.csv}" class="btn btn-emerald btn-sm">⬇ Export Users CSV</a>
         </div>
 
         <div th:replace="~{fragments/layout :: alerts}"></div>

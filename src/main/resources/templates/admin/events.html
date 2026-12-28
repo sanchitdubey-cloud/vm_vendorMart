@@ -12,6 +12,7 @@
                 <h1>Festival Event Listings</h1>
                 <p>Edit details, swap status, update capacity/pricing, or remove any brand festival listing.</p>
             </div>
+            <a th:href="@{/admin/export/events.csv}" class="btn btn-emerald btn-sm">⬇ Export Events CSV</a>
         </div>
 
         <div th:replace="~{fragments/layout :: alerts}"></div>

@@ -1,0 +1,17 @@
+{
+  "name": "MelaMitra — Explore • Support • Celebrate",
+  "short_name": "MelaMitra",
+  "description": "Indian cultural heritage brand festivals supporting Make in India & small businesses.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF6EC",
+  "theme_color": "#8E141B",
+  "icons": [
+    {
+      "src": "/images/melamitra-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

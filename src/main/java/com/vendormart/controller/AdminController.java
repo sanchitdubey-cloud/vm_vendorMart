@@ -33,6 +33,7 @@ public class AdminController {
     private final FestivalEventRepository eventRepository;
     private final VendorRegistrationRepository vendorRegistrationRepository;
     private final CustomerPassRepository customerPassRepository;
+    private final CsvExportService csvExportService;
 
     public AdminController(AdminAccessService adminAccessService,
                            SiteSettingService siteSettingService,
@@ -42,7 +43,8 @@ public class AdminController {
                            EventService eventService,
                            FestivalEventRepository eventRepository,
                            VendorRegistrationRepository vendorRegistrationRepository,
-                           CustomerPassRepository customerPassRepository) {
+                           CustomerPassRepository customerPassRepository,
+                           CsvExportService csvExportService) {
         this.adminAccessService = adminAccessService;
         this.siteSettingService = siteSettingService;
         this.bannerStorageService = bannerStorageService;
@@ -52,6 +54,7 @@ public class AdminController {
         this.eventRepository = eventRepository;
         this.vendorRegistrationRepository = vendorRegistrationRepository;
         this.customerPassRepository = customerPassRepository;
+        this.csvExportService = csvExportService;
     }
 
     private User getActor(Authentication authentication) {
@@ -731,6 +734,60 @@ public class AdminController {
             ra.addFlashAttribute("errorMessage", ex.getMessage());
         }
         return "redirect:/admin/admins";
+    }
+
+    // =========================================================================
+    // CSV EXPORTS
+    // =========================================================================
+    @GetMapping("/export/events.csv")
+    public org.springframework.http.ResponseEntity<byte[]> exportEventsCsv(Authentication auth) {
+        User actor = getActor(auth);
+        if (!adminAccessService.hasPermission(actor, AdminPermission.MANAGE_EVENTS)) {
+            return org.springframework.http.ResponseEntity.status(403).build();
+        }
+        byte[] csv = csvExportService.exportEvents(eventService.getAllEvents());
+        adminAccessService.logAction(actor, "EXPORT_CSV", "EVENT", "events.csv", "Exported festival events CSV");
+        return csvResponse("melamitra-events.csv", csv);
+    }
+
+    @GetMapping("/export/users.csv")
+    public org.springframework.http.ResponseEntity<byte[]> exportUsersCsv(Authentication auth) {
+        User actor = getActor(auth);
+        if (!adminAccessService.hasPermission(actor, AdminPermission.MANAGE_USERS)) {
+            return org.springframework.http.ResponseEntity.status(403).build();
+        }
+        byte[] csv = csvExportService.exportUsers(userRepository.findAllByOrderByCreatedAtDesc());
+        adminAccessService.logAction(actor, "EXPORT_CSV", "USER", "users.csv", "Exported users CSV");
+        return csvResponse("melamitra-users.csv", csv);
+    }
+
+    @GetMapping("/export/stalls.csv")
+    public org.springframework.http.ResponseEntity<byte[]> exportStallsCsv(Authentication auth) {
+        User actor = getActor(auth);
+        if (!adminAccessService.hasPermission(actor, AdminPermission.MANAGE_STALLS_PASSES)) {
+            return org.springframework.http.ResponseEntity.status(403).build();
+        }
+        byte[] csv = csvExportService.exportStalls(vendorRegistrationRepository.findAll());
+        adminAccessService.logAction(actor, "EXPORT_CSV", "STALL", "stalls.csv", "Exported vendor stalls CSV");
+        return csvResponse("melamitra-stalls.csv", csv);
+    }
+
+    @GetMapping("/export/passes.csv")
+    public org.springframework.http.ResponseEntity<byte[]> exportPassesCsv(Authentication auth) {
+        User actor = getActor(auth);
+        if (!adminAccessService.hasPermission(actor, AdminPermission.MANAGE_STALLS_PASSES)) {
+            return org.springframework.http.ResponseEntity.status(403).build();
+        }
+        byte[] csv = csvExportService.exportPasses(customerPassRepository.findAll());
+        adminAccessService.logAction(actor, "EXPORT_CSV", "PASS", "passes.csv", "Exported customer passes CSV");
+        return csvResponse("melamitra-passes.csv", csv);
+    }
+
+    private org.springframework.http.ResponseEntity<byte[]> csvResponse(String filename, byte[] body) {
+        return org.springframework.http.ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + filename + "\"")
+                .contentType(org.springframework.http.MediaType.parseMediaType("text/csv; charset=UTF-8"))
+                .body(body);
     }
 
     // =========================================================================

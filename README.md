@@ -1,50 +1,58 @@
-# vm_vendorMart — Bharat Haat & Swadeshi Brand Festival
+# MelaMitra (`vm_vendorMart`) — Explore • Support • Celebrate
 
 > **Make in India • Vocal for Local • Celebrating Bharat's Small Businesses & Cultural Heritage**
 
 - **Live Website (Railway)**: https://vm-vendormart-production.up.railway.app
+- **Interactive API Docs (Swagger UI)**: `/swagger-ui.html` (OpenAPI JSON at `/v3/api-docs`)
+- **Health Endpoint (Actuator)**: `/actuator/health`
 - **Interactive PDF Feature & README Guide**: [docs/vm_vendorMart_Guide.pdf](docs/vm_vendorMart_Guide.pdf)
+- **Deferred / Planned Roadmap**: [docs/DEFERRED_RECOMMENDATIONS.md](docs/DEFERRED_RECOMMENDATIONS.md)
 
-A full-stack **Java + Spring Boot + MySQL** web platform where **event organizers** host cultural brand festivals, **small business & stall owners (vendors)** showcase their products and book stalls, and **customers** explore events and buy digital passes issued as **QR-coded Event ID Cards**.
+A full-stack **Java 25 + Spring Boot 3.5 + MySQL** web platform where **event organizers** host cultural brand festivals, **small business & stall owners (vendors)** showcase their products and book stalls, **customers** explore events and claim **QR-coded Event ID Cards**, and **administrators** regulate the entire platform with DB-backed RBAC permissions and live UI controls.
 
 ---
 
 ## Key Features
 
-- **Grand Indian Shop Gate Opening Animation**: Landing opens with carved teakwood & brass double bazaar doors, marigold toran, glowing center chakra medallion, sunburst rays, and falling marigold petals as the website pops forward from inside the doorway. Includes a **Replay Gate** button in the navbar & footer.
-- **Fluid Scroll-Reveal Motion**: Every section, festival card, heritage pillar, and cultural mosaic tile smoothly floats up as you scroll down.
-- **Indian Diversity & Heritage Theme**: Deep indigo, royal maroon, saffron, antique brass, emerald, and warm handmade khadi cream palette with authentic festival photography and regional craft spotlights from across Bharat.
-- **Multi-Role Authentication & Security (Spring Security + BCrypt)**:
+- **MelaMitra Branding & Heritage Theme**: Clean vector logos (`melamitra-logo.svg`, `melamitra-logo-light.svg`, `melamitra-icon.svg`), crimson/marigold/charcoal palette (`#8E141B` / `#F3701A` / `#231924`), and PWA manifest (`/manifest.webmanifest`).
+- **Grand Indian Shop Gate Opening Animation**: Landing opens with carved teakwood & brass double bazaar doors, marigold toran, glowing center chakra medallion, sunburst rays, and falling marigold petals as the website pops forward from inside the doorway. Can be toggled live from the Admin Console.
+- **Fluid Scroll-Reveal Motion**: Sections, festival cards, heritage pillars, and regional craft tiles animate smoothly as you scroll.
+- **Multi-Role Authentication & Security (Spring Security + BCrypt strength 12)**:
   - **Login** with quick demo fill buttons
-  - **Forgot Password & Reset Password** with expiring UUID tokens stored in MySQL
-  - **Role-Tabbed Signup** with full personal details + role-specific fields for:
-    1. **Organizer** (organization details, event license, GST/Udyam, bio)
-    2. **Vendor / Stall Owner** (business name, craft category, origin state, years in business, Udyam/GST, product showcase)
-    3. **Customer** (ID proof type & last 4 digits, festival interests)
-- **Organizer Studio**:
-  - Dedicated **Host New Event** form after login
-  - Edit event details & status
-  - Live roster of **Vendor Stall Registrations** & **Issued Customer QR Passes**
-- **Vendor Portal**:
-  - Browse events by city, state, category, and keyword
-  - Reserve stalls (`Standard 10×10`, `Corner 12×12`, `Heritage Pavilion 15×15`) with live fee calculation and auto-assigned stall numbers (`A-01`, `B-02`, `P-03`)
+  - **Forgot Password & Reset Password** with expiring UUID tokens stored as **SHA-256 hashes**
+  - **Role-Tabbed Signup** with pledge-gated submit button, conditional `"Other"` dropdown inputs, and role-specific fields for **Organizer**, **Vendor**, and **Customer**
+- **DB-Backed Admin Console (`/admin/**`)**:
+  - Granular permissions stored in MySQL (`admin_permission_grants`) with preset access levels (`SUPER_ADMIN`, `CONTENT_MANAGER`, `USER_MODERATOR`, `ANALYST`, `CUSTOM`) and immutable Main Admin protection
+  - **Banner & Photo Studio** (`/admin/banners`) with MySQL `LONGBLOB` persistence and **hardened upload validation** (5 MB cap, MIME + extension allowlist, magic-byte inspection, `ImageIO` decode check, sanitized filenames)
+  - **Event Listing & User Management** (`/admin/events`, `/admin/users`, `/admin/registrations`)
+  - **Live Website UI Controls** (`/admin/ui-settings`) backed by **Caffeine in-memory cache** (auto-evicted on update/reset)
+  - **CSV Exports** (`/admin/export/{events|users|stalls|passes}.csv`) with UTF-8 BOM and formula-injection neutralization
+  - **Admin Audit Trail** (`/admin/audit`)
+- **Paginated & Sortable Event Discovery (`/events`)**:
+  - Keyword search, category & state filters, sorting (date, pass price, title, newest), and Spring Data `Pageable` pagination
+- **Public Read-Only REST API (`/api/v1/**`) + Swagger UI (`/swagger-ui.html`)**:
+  - `GET /api/v1/health`
+  - `GET /api/v1/events` (search, filter, sort, paginate)
+  - `GET /api/v1/events/{id}`
+  - `GET /api/v1/passes/{uniquePassId}/verify`
+- **Graceful SMTP Email Service**:
+  - Sends welcome & password-reset emails automatically when `SMTP_HOST`, `SMTP_USERNAME`, and `SMTP_PASSWORD` are configured; safely logs as a no-op when unset.
 - **Customer Portal & Official QR ID Card Pass**:
-  - Buy `General`, `Family`, or `VIP Artisan Lounge` passes
-  - Instant generation of a printable & downloadable **Event ID Card** featuring:
-    - Real **ZXing-generated QR Code** (scannable to `/verify/{uniquePassId}`)
-    - **Holder Name**, **Unique Pass ID**, **Entry Gate**, and **Full Event Details**
-    - **Print / Save as PDF** and offline **Download ID Card (PNG)**
-- **`.env` Database Configuration**: All MySQL credentials and app ports load dynamically from `.env` (via `dotenv-java` + Spring Boot `spring.config.import`).
+  - Instant printable & downloadable **Event ID Card** featuring ZXing QR code (`/verify/{uniquePassId}`), Holder Name, Unique Pass ID, Entry Gate, and full event details.
+- **Production-Ready Docker Container**:
+  - Multi-stage Java 25 build, non-root `melamitra` runtime user, and `HEALTHCHECK` against `/actuator/health`.
 
 ---
 
 ## Tech Stack
 
-- **Backend**: Java 25 (latest LTS), Spring Boot 3.5.16 (Web MVC, Data JPA, Security, Validation, Thymeleaf)
-- **Database**: MySQL 8.x (`mysql-connector-j`)
+- **Backend**: Java 25, Spring Boot 3.5.16 (Web MVC, Data JPA, Security, Validation, Thymeleaf, Cache/Caffeine, Mail, Actuator)
+- **API Docs**: Springdoc OpenAPI 3 (`springdoc-openapi-starter-webmvc-ui` 2.8.6)
+- **Database**: MySQL 8.x / 9.x (`mysql-connector-j`)
 - **QR Engine**: ZXing (`com.google.zxing:core` & `javase`)
 - **Env Config**: `io.github.cdimascio:dotenv-java`
-- **Frontend**: Server-rendered Thymeleaf + Custom Heritage CSS3 (3D gate perspective, scroll-reveal) + Vanilla JS (Canvas PNG ID card exporter)
+- **Testing**: JUnit 5 (13 tests across 6 test suites)
+- **Frontend**: Server-rendered Thymeleaf + Responsive Heritage CSS3 + Vanilla JS + PWA manifest
 
 ---
 
@@ -52,7 +60,7 @@ A full-stack **Java + Spring Boot + MySQL** web platform where **event organizer
 
 ### 1. Configure `.env`
 
-Copy `.env.example` to `.env` and fill in your MySQL credentials:
+Copy `.env.example` to `.env` and fill in your values:
 
 ```env
 SERVER_PORT=8080
@@ -67,66 +75,51 @@ DB_SSL_MODE=false
 
 JPA_DDL_AUTO=update
 JPA_SHOW_SQL=false
+
+# Main Admin bootstrap credentials (synced on startup when explicitly set)
+ADMIN_EMAIL=admin@vendormart.in
+ADMIN_PASSWORD=change_me_strong_password
+
+# Optional SMTP (leave SMTP_HOST blank to run in no-op mode)
+SMTP_HOST=
+SMTP_PORT=587
+SMTP_USERNAME=
+SMTP_PASSWORD=
+SMTP_AUTH=true
+SMTP_STARTTLS=true
+MAIL_FROM=no-reply@melamitra.in
 ```
 
-> The database `vm_vendormart` is automatically created on startup (`createDatabaseIfNotExist=true`) if your MySQL user has `CREATE` privileges.
-
-### 2. Run the Application
+### 2. Run & Test
 
 ```bash
+mvn test
 mvn spring-boot:run
 ```
 
-Then open **http://localhost:8080** in your browser.
+Then open **http://localhost:8080** (and **http://localhost:8080/swagger-ui.html** for API docs).
 
 ---
 
-## Demo Accounts (Seeded Automatically on First Run)
+## Demo Accounts (Seeded Automatically)
 
-Password for all demo accounts: **`Bharat@123`**
-
-| Role | Email | Dashboard Capabilities |
-|------|-------|------------------------|
-| **Organizer** | `organizer@vendormart.in` | Host events, edit festivals, view vendor & pass rosters |
-| **Vendor** | `vendor@vendormart.in` | Browse events, reserve stalls, manage stall bookings |
-| **Customer** | `customer@vendormart.in` | Buy passes, view/print/download QR Event ID Card |
-
----
-
-## Project Structure
-
-```text
-vm_vendorMart/
-├── .env.example
-├── .gitignore
-├── pom.xml
-└── src/main/
-    ├── java/com/vendormart/
-    │   ├── VmVendorMartApplication.java   # Loads .env before Spring Boot starts
-    │   ├── config/                        # SecurityConfig, DataSeeder
-    │   ├── controller/                    # Home, Auth, Organizer, Vendor, Customer, Pass, Error
-    │   ├── dto/                           # SignupRequest, EventForm, StallRegistrationForm, PassBookingForm
-    │   ├── model/                         # User, FestivalEvent, VendorRegistration, CustomerPass, PasswordResetToken
-    │   ├── repository/                    # Spring Data JPA repositories
-    │   ├── service/                       # UserService, EventService, QrCodeService, CustomUserDetailsService
-    │   └── util/                          # IndiaConstants
-    └── resources/
-        ├── application.properties         # Reads values from .env
-        ├── static/css/style.css           # Indian Heritage Design System & Shop Gate Animation
-        ├── static/js/app.js               # Gate controller, scroll reveal, fee calc, PNG ID exporter
-        ├── static/images/                 # Bespoke Indian festival photography
-        └── templates/                     # Thymeleaf views (home, events, auth, dashboards, ID card)
-```
+| Role | Email | Password |
+|------|-------|----------|
+| **Main Admin** | `ADMIN_EMAIL` (default `admin@vendormart.in`) | `ADMIN_PASSWORD` (default `Admin@2026`) |
+| **Organizer** | `organizer@vendormart.in` | `Bharat@123` |
+| **Vendor** | `vendor@vendormart.in` | `Bharat@123` |
+| **Customer** | `customer@vendormart.in` | `Bharat@123` |
 
 ---
 
 ## Security Notes
 
-- `.env` is listed in `.gitignore` and must never be committed.
-- User passwords are never stored in plaintext — they are hashed using salted **BCrypt (strength 12)**.
-- Password reset tokens are stored in MySQL as **SHA-256 hashes** (`token_hash`), never as raw tokens.
-- Role-based access control enforces strict separation between `/organizer/**`, `/vendor/**`, and `/customer/**`.
-- CSRF protection is enabled across all forms via Spring Security + Thymeleaf.
+- `.env` is gitignored and must never be committed.
+- Passwords are hashed using salted **BCrypt (strength 12)**; password reset tokens are stored as **SHA-256 hashes**.
+- Uploaded images pass size, MIME, extension, **magic-byte**, `ImageIO` decode, and path-traversal filename validation.
+- Admin CSV exports neutralize spreadsheet formula injection (`=`, `+`, `-`, `@`).
+- Docker runs as a non-root `melamitra` user.
+- Role-based access control enforces separation across `/admin/**` (plus live DB permission checks), `/organizer/**`, `/vendor/**`, and `/customer/**`.
 
 ---
 
