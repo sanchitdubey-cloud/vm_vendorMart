@@ -7,14 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${title} + ' | ' + ${siteSettings != null ? siteSettings.get('site_brand_name') : 'VendorMart'} + ' — Bharat Haat &amp; Swadeshi Brand Festival'">VendorMart</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
-    <style th:if="${siteSettings != null}" th:inline="css">
-        :root {
-            --maroon: /*[[${siteSettings.get('theme_primary_color')}]]*/ #7A1E2C;
-            --saffron: /*[[${siteSettings.get('theme_accent_color')}]]*/ #E07B20;
-            --indigo: /*[[${siteSettings.get('theme_indigo_color')}]]*/ #152238;
-            --emerald: /*[[${siteSettings.get('theme_emerald_color')}]]*/ #146B5C;
-        }
-    </style>
+    <style th:if="${themeCss != null}" th:text="${themeCss}"></style>
 </head>
 
 <body>

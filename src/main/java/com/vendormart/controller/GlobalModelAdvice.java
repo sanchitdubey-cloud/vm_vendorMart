@@ -43,6 +43,23 @@ public class GlobalModelAdvice {
         return siteSettingService.getSettingsMap();
     }
 
+    @ModelAttribute("themeCss")
+    public String themeCss() {
+        Map<String, String> s = siteSettingService.getSettingsMap();
+        return String.format(":root { --maroon: %s; --saffron: %s; --indigo: %s; --emerald: %s; }",
+                safeHex(s.get("theme_primary_color"), "#7A1E2C"),
+                safeHex(s.get("theme_accent_color"), "#E07B20"),
+                safeHex(s.get("theme_indigo_color"), "#152238"),
+                safeHex(s.get("theme_emerald_color"), "#146B5C"));
+    }
+
+    private String safeHex(String value, String fallback) {
+        if (value != null && value.trim().matches("^#[0-9a-fA-F]{3,8}$")) {
+            return value.trim();
+        }
+        return fallback;
+    }
+
     @ModelAttribute("adminPermissions")
     public Set<String> adminPermissions(Authentication authentication) {
         if (authentication == null || !authentication.isAuthenticated()
