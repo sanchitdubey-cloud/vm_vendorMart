@@ -1,7 +1,10 @@
 package com.vendormart.service;
 
+import com.vendormart.config.CacheConfig;
 import com.vendormart.model.SiteSetting;
 import com.vendormart.repository.SiteSettingRepository;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -107,6 +110,7 @@ public class SiteSettingService {
         }
     }
 
+    @Cacheable(CacheConfig.SITE_SETTINGS_CACHE)
     public Map<String, String> getSettingsMap() {
         Map<String, String> map = new LinkedHashMap<>();
         // Pre-populate defaults so templates never hit nulls
@@ -144,6 +148,7 @@ public class SiteSettingService {
     }
 
     @Transactional
+    @CacheEvict(value = CacheConfig.SITE_SETTINGS_CACHE, allEntries = true)
     public void updateSetting(String key, String value, String updatedBy) {
         SiteSetting setting = settingRepository.findById(key).orElse(null);
         if (setting != null) {
@@ -154,6 +159,7 @@ public class SiteSettingService {
     }
 
     @Transactional
+    @CacheEvict(value = CacheConfig.SITE_SETTINGS_CACHE, allEntries = true)
     public void bulkUpdate(Map<String, String> incomingParams, String updatedBy) {
         ensureDefaults();
         List<SiteSetting> all = settingRepository.findAll();
@@ -175,6 +181,7 @@ public class SiteSettingService {
     }
 
     @Transactional
+    @CacheEvict(value = CacheConfig.SITE_SETTINGS_CACHE, allEntries = true)
     public void resetToDefaults(String updatedBy) {
         List<SiteSetting> defaults = defaultDefinitions();
         for (SiteSetting def : defaults) {

@@ -12,6 +12,10 @@
                 <h1>Vendor Stalls &amp; Customer QR Passes</h1>
                 <p>Moderate stall bookings and visitor ID passes across every festival.</p>
             </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <a th:href="@{/admin/export/stalls.csv}" class="btn btn-emerald btn-sm">⬇ Export Stalls CSV</a>
+                <a th:href="@{/admin/export/passes.csv}" class="btn btn-saffron btn-sm">⬇ Export Passes CSV</a>
+            </div>
         </div>
 
         <div th:replace="~{fragments/layout :: alerts}"></div>

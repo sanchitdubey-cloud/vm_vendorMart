@@ -22,14 +22,17 @@ public class AuthController {
 
     private final UserService userService;
     private final com.vendormart.service.SiteSettingService siteSettingService;
+    private final com.vendormart.service.EmailService emailService;
 
     @Value("${app.base-url:http://localhost:8080}")
     private String appBaseUrl;
 
     public AuthController(UserService userService,
-                          com.vendormart.service.SiteSettingService siteSettingService) {
+                          com.vendormart.service.SiteSettingService siteSettingService,
+                          com.vendormart.service.EmailService emailService) {
         this.userService = userService;
         this.siteSettingService = siteSettingService;
+        this.emailService = emailService;
     }
 
     @GetMapping("/login")
@@ -83,6 +86,10 @@ public class AuthController {
         }
         try {
             User created = userService.registerUser(signupRequest);
+            emailService.sendWelcomeEmail(
+                    created.getEmail(), created.getFullName(),
+                    created.getRole().getDisplayName(), created.getUniqueUserCode()
+            );
             redirectAttributes.addFlashAttribute("successMessage",
                     "Welcome to MelaMitra, " + created.getFullName() + "! Your " + created.getRole().getDisplayName()
                             + " account (" + created.getUniqueUserCode() + ") is ready. Please sign in.");
@@ -104,10 +111,13 @@ public class AuthController {
         try {
             String token = userService.createPasswordResetToken(email);
             String resetPath = "/reset-password?token=" + token;
+            String fullUrl = appBaseUrl + resetPath;
+            boolean emailed = emailService.sendPasswordResetEmail(email.trim(), fullUrl);
             model.addAttribute("resetLink", resetPath);
-            model.addAttribute("fullResetUrl", appBaseUrl + resetPath);
-            model.addAttribute("successMessage",
-                    "A secure password reset link has been generated (valid for 30 minutes).");
+            model.addAttribute("fullResetUrl", fullUrl);
+            model.addAttribute("successMessage", emailed
+                    ? "A password reset link has been emailed to you (valid for 30 minutes)."
+                    : "A secure password reset link has been generated (valid for 30 minutes).");
         } catch (IllegalArgumentException ex) {
             model.addAttribute("errorMessage", ex.getMessage());
         }

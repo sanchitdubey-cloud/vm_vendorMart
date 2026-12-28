@@ -8,6 +8,10 @@ import com.vendormart.repository.CustomerPassRepository;
 import com.vendormart.repository.FestivalEventRepository;
 import com.vendormart.repository.VendorRegistrationRepository;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,6 +52,26 @@ public class EventService {
                 q == null ? "" : q.trim(),
                 category == null ? "" : category.trim(),
                 state == null ? "" : state.trim()
+        );
+    }
+
+    public Page<FestivalEvent> searchEventsPaged(String q, String category, String state,
+                                                 int page, int size, String sortKey) {
+        Sort sort = switch (sortKey == null ? "date_asc" : sortKey) {
+            case "price_asc" -> Sort.by(Sort.Direction.ASC, "passPrice");
+            case "price_desc" -> Sort.by(Sort.Direction.DESC, "passPrice");
+            case "title_asc" -> Sort.by(Sort.Direction.ASC, "title");
+            case "newest" -> Sort.by(Sort.Direction.DESC, "createdAt");
+            default -> Sort.by(Sort.Direction.ASC, "startDate");
+        };
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), 48);
+        Pageable pageable = PageRequest.of(safePage, safeSize, sort);
+        return eventRepository.searchEventsPaged(
+                q == null ? "" : q.trim(),
+                category == null ? "" : category.trim(),
+                state == null ? "" : state.trim(),
+                pageable
         );
     }
 

@@ -18,7 +18,7 @@
         <div th:replace="~{fragments/layout :: alerts}"></div>
 
         <!-- Search & Filter Bar -->
-        <form th:action="@{/events}" method="get" class="filter-bar reveal">
+        <form th:action="@{/events}" method="get" class="filter-bar reveal" style="grid-template-columns: 2fr 1.1fr 1.1fr 1fr auto;">
             <input type="text" name="q" th:value="${q}" class="form-control"
                    placeholder="Search by festival name, city, state or craft...">
             <select name="category" class="form-control">
@@ -30,6 +30,13 @@
                 <option value="">All States / Regions</option>
                 <option th:each="st : ${states}" th:value="${st}" th:text="${st}"
                         th:selected="${st == selectedState}"></option>
+            </select>
+            <select name="sort" class="form-control">
+                <option value="date_asc" th:selected="${selectedSort == 'date_asc'}">Soonest First</option>
+                <option value="price_asc" th:selected="${selectedSort == 'price_asc'}">Pass Price: Low → High</option>
+                <option value="price_desc" th:selected="${selectedSort == 'price_desc'}">Pass Price: High → Low</option>
+                <option value="title_asc" th:selected="${selectedSort == 'title_asc'}">Name: A → Z</option>
+                <option value="newest" th:selected="${selectedSort == 'newest'}">Newest Listed</option>
             </select>
             <button type="submit" class="btn btn-primary">Filter</button>
         </form>
@@ -77,6 +84,21 @@
                     </div>
                 </div>
             </article>
+        </div>
+
+        <!-- Pagination Controls -->
+        <div th:if="${eventPage != null && eventPage.totalPages > 1}"
+             style="display:flex; justify-content:center; align-items:center; gap:10px; margin-top:34px; flex-wrap:wrap;">
+            <a th:if="${eventPage.hasPrevious()}"
+               th:href="@{/events(q=${q},category=${selectedCategory},state=${selectedState},sort=${selectedSort},page=${eventPage.number - 1})}"
+               class="btn btn-outline btn-sm">← Previous</a>
+            <span style="font-size:0.88rem; color:var(--ink-muted); font-weight:600;"
+                  th:text="'Page ' + (${eventPage.number + 1}) + ' of ' + ${eventPage.totalPages} + ' (' + ${eventPage.totalElements} + ' festivals)'">
+                Page 1 of 1
+            </span>
+            <a th:if="${eventPage.hasNext()}"
+               th:href="@{/events(q=${q},category=${selectedCategory},state=${selectedState},sort=${selectedSort},page=${eventPage.number + 1})}"
+               class="btn btn-outline btn-sm">Next →</a>
         </div>
     </div>
 </section>

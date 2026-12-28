@@ -7,6 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title th:text="${title} + ' | ' + ${siteSettings != null ? siteSettings.get('site_brand_name') : 'MelaMitra'} + ' — Explore • Support • Celebrate'">MelaMitra</title>
     <link rel="icon" type="image/svg+xml" th:href="@{/images/melamitra-icon.svg}">
+    <link rel="manifest" th:href="@{/manifest.webmanifest}">
+    <meta name="theme-color" content="#8E141B">
     <link rel="stylesheet" th:href="@{/css/style.css}">
     <style th:if="${themeCss != null}" th:text="${themeCss}"></style>
 </head>

@@ -6,44 +6,29 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
 import java.util.List;
-import java.util.Set;
 
 @Service
 public class BannerStorageService {
 
-    private static final long MAX_BYTES = 5L * 1024L * 1024L; // 5 MB
-    private static final Set<String> ALLOWED_TYPES = Set.of(
-            "image/jpeg", "image/jpg", "image/png", "image/webp"
-    );
-
     private final BannerAssetRepository bannerAssetRepository;
+    private final FileUploadValidator fileUploadValidator;
 
-    public BannerStorageService(BannerAssetRepository bannerAssetRepository) {
+    public BannerStorageService(BannerAssetRepository bannerAssetRepository,
+                                FileUploadValidator fileUploadValidator) {
         this.bannerAssetRepository = bannerAssetRepository;
+        this.fileUploadValidator = fileUploadValidator;
     }
 
     @Transactional
     public BannerAsset storeBanner(MultipartFile file) {
-        if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException("Please choose an image file to upload.");
-        }
-        if (file.getSize() > MAX_BYTES) {
-            throw new IllegalArgumentException("Banner image must be 5 MB or smaller.");
-        }
-        String contentType = file.getContentType() == null ? "" : file.getContentType().toLowerCase();
-        if (!ALLOWED_TYPES.contains(contentType)) {
-            throw new IllegalArgumentException("Unsupported image format. Upload JPG, PNG, or WebP.");
-        }
-        try {
-            String normalizedType = "image/jpg".equals(contentType) ? "image/jpeg" : contentType;
-            String originalName = file.getOriginalFilename() == null ? "banner.jpg" : file.getOriginalFilename();
-            BannerAsset asset = new BannerAsset(normalizedType, file.getBytes(), originalName);
-            return bannerAssetRepository.save(asset);
-        } catch (IOException ex) {
-            throw new IllegalStateException("Failed to read uploaded banner file: " + ex.getMessage(), ex);
-        }
+        FileUploadValidator.ValidatedUpload validated = fileUploadValidator.validateImage(file);
+        BannerAsset asset = new BannerAsset(
+                validated.contentType(),
+                validated.data(),
+                validated.safeFilename()
+        );
+        return bannerAssetRepository.save(asset);
     }
 
     public List<BannerAsset> listAll() {

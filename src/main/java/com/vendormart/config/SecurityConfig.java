@@ -28,6 +28,8 @@ public class SecurityConfig {
                         "/", "/events", "/events/*",
                         "/login", "/signup", "/forgot-password", "/reset-password",
                         "/verify/*", "/passes/*/qr", "/banners/*",
+                        "/api/v1/**", "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
+                        "/actuator/health", "/actuator/info", "/manifest.webmanifest",
                         "/css/**", "/js/**", "/images/**", "/error"
                 ).permitAll()
                 .requestMatchers("/admin/**").hasRole("ADMIN")
